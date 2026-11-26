@@ -1,0 +1,13 @@
+{
+  "name": "content-update-manager",
+  "version": "1.0.0",
+  "private": true,
+  "description": "전자저작물·이북·커넥팅북 업데이트 통합 관리 V1",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.js",
+    "reset": "node -e \"require('fs').rmSync('data',{recursive:true,force:true})\"",
+    "test": "node --test test/"
+  }
+}

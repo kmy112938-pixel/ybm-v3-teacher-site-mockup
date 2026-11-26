@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>YBM AGENT — 내 작업실 개선 프로토타입</title>
+<style>
+  :root{
+    --purple:#6C5CE7;
+    --purple-dark:#4B3FC4;
+    --purple-light:#EFEDFD;
+    --coral:#E0714A;
+    --coral-light:#FBEAE2;
+    --teal:#1D9E75;
+    --teal-light:#E1F5EE;
+    --blue:#378ADD;
+    --blue-light:#E6F1FB;
+    --m-ppt:#D64550; --m-ppt-bg:#FCE7E9;
+    --m-flashcard:#6A5ACD; --m-flashcard-bg:#EDEBFB;
+    --m-speaking:#2B7FD1; --m-speaking-bg:#E4F0FB;
+    --m-writing:#8B5FBF; --m-writing-bg:#F3ECFB;
+    --m-listening:#159C8B; --m-listening-bg:#E3F6F3;
+    --m-reading:#2E9E4F; --m-reading-bg:#E8F6E9;
+    --m-quiz:#D97706; --m-quiz-bg:#FDEEDD;
+    --m-minigame:#3B6FD4; --m-minigame-bg:#EAF1FE;
+    --amber:#BA7517;
+    --amber-light:#FAEEDA;
+    --green:#2E9E5B;
+    --green-dark:#237F48;
+    --green-light:#EAF7EE;
+    --ink:#222226;
+    --ink-mid:#5B5B62;
+    --ink-mute:#9A99A2;
+    --line:#E4E3EA;
+    --bg:#F7F6F9;
+    --card:#FFFFFF;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+  }
+  .page{max-width:1180px;margin:0 auto;padding:40px 28px 100px;}
+
+  .header{margin-bottom:28px;}
+  .eyebrow{font-size:12px;letter-spacing:.06em;color:var(--purple);font-weight:600;text-transform:uppercase;margin:0 0 8px;}
+  h1{font-size:26px;font-weight:700;margin:0 0 8px;}
+  .sub{font-size:14px;color:var(--ink-mid);margin:0;line-height:1.6;}
+
+  .tabs{display:flex;gap:8px;margin:28px 0 20px;border-bottom:1px solid var(--line);}
+  .tab-btn{
+    appearance:none;border:none;background:none;cursor:pointer;
+    padding:10px 18px;font-size:14px;font-weight:600;color:var(--ink-mute);
+    border-bottom:2px solid transparent;margin-bottom:-1px;
+    transition:color .15s;
+  }
+  .tab-btn.active{color:var(--purple);border-bottom-color:var(--purple);}
+  .tab-btn:hover{color:var(--purple-dark);}
+
+  .panel{display:none;}
+  .panel.active{display:block;}
+
+  .browser-frame{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    box-shadow:0 1px 3px rgba(0,0,0,.04);
+  }
+  .browser-bar{
+    display:flex;align-items:center;gap:6px;padding:10px 14px;background:#F0EFF3;border-bottom:1px solid var(--line);
+    border-radius:14px 14px 0 0;
+  }
+  .dot{width:9px;height:9px;border-radius:50%;background:#D8D6DE;}
+  .browser-url{
+    flex:1;margin-left:10px;background:#fff;border:1px solid var(--line);border-radius:6px;
+    padding:5px 10px;font-size:11px;color:var(--ink-mute);
+  }
+
+  .app-body{display:flex;min-height:480px;}
+  .col-list{width:340px;border-right:1px solid var(--line);display:flex;flex-direction:column;}
+  .col-list-head{padding:18px 18px 12px;}
+  .col-list-head .title{font-size:16px;font-weight:700;margin:0 0 12px;}
+  .seg{display:flex;gap:6px;background:var(--bg);padding:3px;border-radius:8px;}
+  .seg button{
+    flex:1;border:none;background:none;padding:7px 0;font-size:12px;font-weight:600;
+    color:var(--ink-mid);border-radius:6px;cursor:pointer;white-space:nowrap;
+  }
+  .seg button.active{background:var(--purple);color:#fff;}
+
+  .search-row{display:flex;gap:8px;margin-top:10px;}
+  .search-box{flex:1;position:relative;}
+  .search-box input{
+    width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px 8px 30px;
+    font-size:12.5px;font-family:inherit;
+  }
+  .search-box input:focus{outline:none;border-color:var(--purple);}
+  .search-box .search-ic{position:absolute;left:9px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--ink-mute);pointer-events:none;}
+  .filter-wrap{position:relative;}
+  .filter-btn{
+    border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 10px;font-size:12.5px;
+    font-weight:600;color:var(--ink-mid);cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:4px;
+  }
+  .filter-btn:hover{background:var(--bg);}
+  .filter-dropdown{
+    position:absolute;top:calc(100% + 6px);right:0;background:#fff;border:1px solid var(--line);border-radius:10px;
+    box-shadow:0 6px 20px rgba(0,0,0,.1);width:170px;padding:6px;z-index:30;display:none;
+  }
+  .filter-dropdown.open{display:block;}
+  .filter-dropdown .fd-group{font-size:11px;font-weight:700;color:var(--ink-mute);padding:8px 10px 4px;}
+  .filter-dropdown .fd-item{padding:8px 10px;font-size:12.5px;border-radius:6px;cursor:pointer;color:var(--ink);}
+  .filter-dropdown .fd-item:hover{background:var(--bg);}
+  .filter-dropdown .fd-item.active{background:var(--purple-light);color:var(--purple);font-weight:700;}
+
+  .row-actions{display:flex;gap:2px;flex-shrink:0;opacity:0;pointer-events:none;transition:opacity .12s;}
+  .item-row:hover .row-actions{opacity:1;pointer-events:auto;}
+  .action-icon-btn{
+    width:26px;height:26px;border-radius:6px;border:none;background:transparent;
+    display:flex;align-items:center;justify-content:center;font-size:13px;cursor:pointer;
+  }
+  .action-icon-btn.edit{color:var(--purple);}
+  .action-icon-btn.delete{color:var(--coral);}
+  .action-icon-btn:hover{background:var(--bg);}
+
+  .empty-state{padding:36px 20px;text-align:center;}
+  .empty-state p{font-size:12.5px;color:var(--ink-mute);margin:8px 0 0;line-height:1.6;}
+  .empty-state .es-icon{font-size:24px;}
+  .item-list{overflow-y:auto;flex:1;}
+  .item-row{
+    display:flex;align-items:center;gap:10px;padding:11px 18px;border-bottom:1px solid var(--line);
+    cursor:pointer;
+  }
+  .item-row:hover{background:#FAFAFC;}
+  .item-row.selected{background:var(--purple-light);}
+  .ic{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px;}
+  .type-tag{padding:4px 9px;border-radius:6px;font-size:11px;font-weight:700;flex-shrink:0;white-space:nowrap;}
+  .ic-ppt{background:var(--m-ppt-bg);color:var(--m-ppt);}
+  .ic-flashcard{background:var(--m-flashcard-bg);color:var(--m-flashcard);}
+  .ic-speaking{background:var(--m-speaking-bg);color:var(--m-speaking);}
+  .ic-writing{background:var(--m-writing-bg);color:var(--m-writing);}
+  .ic-listening{background:var(--m-listening-bg);color:var(--m-listening);}
+  .ic-reading{background:var(--m-reading-bg);color:var(--m-reading);}
+  .ic-quiz{background:var(--m-quiz-bg);color:var(--m-quiz);}
+  .ic-minigame{background:var(--m-minigame-bg);color:var(--m-minigame);}
+  .item-meta{flex:1;min-width:0;}
+  .item-meta p{margin:0;}
+  .item-title{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .item-sub{font-size:11.5px;color:var(--ink-mute);margin-top:2px !important;}
+  .star{font-size:17px;cursor:pointer;flex-shrink:0;color:var(--ink-mute);}
+  .star.on{color:var(--amber);}
+  .mini-badge{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;white-space:nowrap;}
+  .mini-badge.teacher{background:var(--purple-light);color:var(--purple);}
+  .item-sub-row{display:flex;align-items:center;gap:6px;margin-top:2px;flex-wrap:wrap;}
+  .item-sub-row .item-sub{margin-top:0 !important;}
+
+  .col-preview{flex:1;padding:24px;display:flex;flex-direction:column;}
+  .col-preview .title{font-size:16px;font-weight:700;margin:0 0 14px;}
+  .preview-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--line);}
+  .preview-header-left{display:flex;align-items:center;gap:8px;min-width:0;}
+  .preview-header-left .name{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .badge-type{font-size:11px;background:var(--bg);color:var(--ink-mid);padding:3px 9px;border-radius:6px;font-weight:600;flex-shrink:0;}
+  .preview-header-actions{display:flex;gap:6px;flex-shrink:0;}
+  .btn-mini{border:1px solid var(--line);background:#fff;padding:7px 13px;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--ink);white-space:nowrap;}
+  .btn-mini:hover{background:var(--bg);}
+  .btn-mini.primary{background:var(--purple);border-color:var(--purple);color:#fff;}
+  .btn-mini.primary:hover{background:var(--purple-dark);}
+  .btn-icon-mini{width:32px;height:32px;border:1px solid var(--line);background:#fff;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+  .btn-icon-mini:hover{background:var(--bg);}
+  .preview-box{
+    flex:1;background:var(--bg);border-radius:10px;display:flex;align-items:center;justify-content:center;
+    padding:24px;text-align:center;min-height:220px;
+  }
+  .preview-box.filled{align-items:flex-start;text-align:left;flex-direction:column;padding:22px;}
+  .empty-hint{color:var(--ink-mute);font-size:13px;}
+  .preview-icon-lg{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:12px;}
+  .preview-name{font-size:15px;font-weight:700;margin:0 0 4px;}
+  .preview-type{font-size:12.5px;color:var(--ink-mute);margin:0;}
+
+  .action-row{display:flex;gap:8px;margin-top:14px;}
+  .btn{
+    flex:1;border:1px solid var(--line);background:#fff;padding:10px 0;border-radius:8px;
+    font-size:13.5px;font-weight:600;color:var(--ink);cursor:pointer;text-align:center;
+  }
+  .btn:hover{background:var(--bg);}
+  .btn-primary{background:var(--purple);border-color:var(--purple);color:#fff;}
+  .btn-primary:hover{background:var(--purple-dark);}
+  .note-2nd{font-size:11.5px;color:var(--ink-mute);margin-top:10px;}
+
+  /* modal screen */
+  .modal-wrap{min-height:480px;background:#2B2B33;display:flex;align-items:center;justify-content:center;padding:30px;}
+  .modal{background:#fff;border-radius:14px;width:380px;padding:26px;}
+  .modal-head{display:flex;align-items:center;gap:10px;margin-bottom:18px;}
+  .modal-code-box{background:var(--bg);border-radius:10px;padding:22px;text-align:center;margin-bottom:16px;}
+  .modal-code-label{font-size:12px;color:var(--ink-mid);margin:0 0 8px;}
+  .modal-code{font-size:34px;font-weight:800;letter-spacing:5px;margin:0 0 16px;color:var(--purple-dark);}
+  .modal-url{font-size:15px;font-weight:700;margin:0 0 16px;color:var(--purple-dark);word-break:break-all;}
+
+  .modal-share{position:relative;text-align:center;width:400px;padding:36px 30px 30px;}
+  .modal-close-x{
+    position:absolute;top:14px;right:14px;border:none;background:none;font-size:20px;
+    color:var(--ink-mute);cursor:pointer;width:30px;height:30px;border-radius:6px;
+  }
+  .modal-close-x:hover{background:var(--bg);color:var(--ink);}
+  .modal-title-lg{font-size:20px;font-weight:800;margin:6px 0 10px;}
+  .modal-sub-lg{font-size:13px;color:var(--ink-mid);margin:0 0 24px;line-height:1.5;}
+  .qr-box-lg{
+    width:220px;height:220px;margin:0 auto 24px;background:#fff;border:1px solid var(--line);
+    border-radius:14px;display:flex;align-items:center;justify-content:center;padding:18px;
+  }
+  .qr-box-lg .qr{width:100%;height:100%;background:transparent;padding:0;}
+  .url-row{display:flex;gap:8px;}
+  .url-row input{
+    flex:1;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13px;
+    color:var(--ink-mid);font-family:inherit;background:var(--bg);
+  }
+  .btn-copy{
+    background:var(--coral);color:#fff;border:none;border-radius:8px;padding:0 20px;
+    font-size:13.5px;font-weight:700;cursor:pointer;
+  }
+  .btn-copy:hover{opacity:.9;}
+  .qr{width:120px;height:120px;margin:0 auto;background:#fff;border-radius:8px;padding:8px;}
+  .warn-box{
+    display:flex;gap:8px;background:var(--amber-light);border-radius:8px;padding:10px 12px;margin-bottom:16px;
+  }
+  .warn-box p{font-size:12px;color:var(--amber);margin:0;line-height:1.5;}
+
+  /* student entry screen */
+  .student-wrap{min-height:480px;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#FBFAFE,var(--bg));padding:20px;}
+  .student-card{width:440px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:38px 34px;text-align:center;box-shadow:0 4px 18px rgba(0,0,0,.05);}
+  .student-title{font-size:19px;font-weight:800;margin:0 0 8px;}
+  .student-sub-green{font-size:14px;font-weight:700;color:var(--green);margin:0 0 26px;}
+  .field{text-align:left;margin-bottom:16px;}
+  .field label{font-size:13px;font-weight:700;color:var(--ink);display:block;margin-bottom:6px;}
+  .field label .req{color:var(--coral);margin-left:2px;}
+  .field input{
+    width:100%;border:1px solid var(--line);background:var(--green-light);border-radius:8px;padding:12px 14px;font-size:14px;
+    font-family:inherit;
+  }
+  .field input::placeholder{color:var(--ink-mute);}
+  .field input:focus{outline:none;border-color:var(--green);}
+  .helper-red{font-size:12.5px;color:var(--coral);margin:2px 0 20px;text-align:center;}
+  .helper-gray{font-size:11.5px;color:var(--ink-mute);margin:6px 0 0;}
+  .enter-btn{
+    width:100%;background:var(--green);color:#fff;border:none;border-radius:10px;padding:13px 0;
+    font-size:15px;font-weight:700;cursor:pointer;margin-top:4px;
+  }
+  .enter-btn:hover{background:var(--green-dark);}
+  .unlocked{display:none;}
+  .unlocked.show{display:block;}
+  .unlocked-icon{width:52px;height:52px;border-radius:50%;background:var(--teal-light);color:var(--teal);display:flex;align-items:center;justify-content:center;font-size:24px;margin:0 auto 14px;}
+
+  /* spec notes */
+  .spec{
+    margin-top:28px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px;
+  }
+  .spec h2{font-size:15px;font-weight:700;margin:0 0 14px;}
+  .spec-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+  .spec-col h3{font-size:12.5px;font-weight:700;color:var(--purple);margin:0 0 8px;text-transform:uppercase;letter-spacing:.03em;}
+  .spec-col ul{margin:0;padding-left:18px;}
+  .spec-col li{font-size:13px;color:var(--ink-mid);line-height:1.8;}
+  .tag{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:20px;margin-left:6px;vertical-align:1px;}
+  .tag-1{background:var(--teal-light);color:var(--teal);}
+  .tag-2{background:var(--line);color:var(--ink-mid);}
+
+  @media (max-width:720px){
+    .app-body{flex-direction:column;}
+    .col-list{width:100%;border-right:none;border-bottom:1px solid var(--line);}
+    .spec-grid{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <p class="eyebrow">YBM AGENT · 내 작업실 개선안</p>
+    <h1>내 작업실 개선안 — 즐겨찾기(핀 고정) 도입</h1>
+    <p class="sub">기존 [내 작업 / 완성함 / 미리보기] 3열 구조에서 "완성함" 열을 없애고, 즐겨찾기(핀 고정) 방식으로 대체하고자 합니다. 작업한 전체 자료는 하나의 리스트로 유지하고, 그중 직접 사용하거나 다른 선생님께 공유하고 싶은 자료만 즐겨찾기(핀 고정)로 표시해 구분합니다. 이에 따라 화면은 아래 목업처럼 [내 작업] · [미리보기] 2열 구조로 단순화됩니다. 하단 개발 참고사항을 함께 확인해주세요.</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="t1">1. 작업실 화면</button>
+    <button class="tab-btn" data-tab="t2">2. 학생 공유</button>
+    <button class="tab-btn" data-tab="t3">3. 학생 입장 화면</button>
+  </div>
+
+  <!-- SCREEN 1 -->
+  <div class="panel active" id="t1">
+    <div class="browser-frame">
+      <div class="browser-bar">
+        <div class="dot" style="background:#F0857D"></div><div class="dot" style="background:#F6C34F"></div><div class="dot" style="background:#7DD08F"></div>
+        <div class="browser-url">agent.elasolution.com/workspace</div>
+      </div>
+      <div class="app-body">
+        <div class="col-list">
+          <div class="col-list-head">
+            <p class="title">내 작업</p>
+            <div class="seg">
+              <button id="segAll" class="active">전체</button>
+              <button id="segFav">★ 즐겨찾기</button>
+              <button id="segShared">공유함</button>
+            </div>
+            <div class="search-row">
+              <div class="search-box">
+                <span class="search-ic">🔍</span>
+                <input type="text" placeholder="파일 검색..." id="searchInput">
+              </div>
+              <div class="filter-wrap">
+                <button class="filter-btn" id="filterBtn">전체 모듈 ▾</button>
+                <div class="filter-dropdown" id="filterDropdown">
+                  <div class="fd-item active" data-type="all">전체 모듈</div>
+                  <div class="fd-group">영어</div>
+                  <div class="fd-item" data-type="PPT">PPT</div>
+                  <div class="fd-item" data-type="학습 카드">학습 카드</div>
+                  <div class="fd-item" data-type="Speaking">Speaking</div>
+                  <div class="fd-item" data-type="Writing">Writing</div>
+                  <div class="fd-item" data-type="Listening">Listening</div>
+                  <div class="fd-item" data-type="Reading">Reading</div>
+                  <div class="fd-item" data-type="문제지">문제지</div>
+                  <div class="fd-item" data-type="미니게임">미니게임</div>
+                  <div class="fd-group">수학</div>
+                  <div class="fd-item" data-type="수학 예제">수학 예제</div>
+                  <div class="fd-item" data-type="수학 창의">수학 창의</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="item-list" id="itemList"></div>
+        </div>
+        <div class="col-preview">
+          <div class="preview-header" id="previewHeader">
+            <div class="preview-header-left"><p class="title" style="margin:0;">미리보기</p></div>
+          </div>
+          <div class="preview-box" id="previewBox">
+            <p class="empty-hint">항목을 선택하면 미리보기가 표시됩니다.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 2 -->
+  <div class="panel" id="t2">
+    <div class="browser-frame">
+      <div class="browser-bar">
+        <div class="dot" style="background:#F0857D"></div><div class="dot" style="background:#F6C34F"></div><div class="dot" style="background:#7DD08F"></div>
+        <div class="browser-url">agent.elasolution.com/workspace — 학생 공유</div>
+      </div>
+      <div class="modal-wrap">
+        <div class="modal modal-share">
+          <button class="modal-close-x" title="닫기">×</button>
+          <h3 class="modal-title-lg">영어_1_(박준언)_1단원_PPT_ver1 공유</h3>
+          <p class="modal-sub-lg">QR코드 또는 아래 링크를 복사하여 학생들에게 전달해 주세요.</p>
+          <div class="qr-box-lg">
+            <div class="qr" id="qrModal"></div>
+          </div>
+          <div class="url-row">
+            <input type="text" value="https://agent.elasolution.com/s/7xqk92view" readonly id="shareUrlInput">
+            <button class="btn-copy" id="copyBtn">복사</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 3 -->
+  <div class="panel" id="t3">
+    <div class="browser-frame">
+      <div class="browser-bar">
+        <div class="dot" style="background:#F0857D"></div><div class="dot" style="background:#F6C34F"></div><div class="dot" style="background:#7DD08F"></div>
+        <div class="browser-url">agent.elasolution.com/join</div>
+      </div>
+      <div class="student-wrap">
+        <div class="student-card">
+
+          <div id="entryForm">
+            <p class="student-title">영어_1_(박준언)_1단원_PPT_ver1</p>
+            <p class="student-sub-green">YBM 선생님 수업에 참여해 주세요.</p>
+            <div class="field">
+              <label>닉네임<span class="req">*</span></label>
+              <input type="text" placeholder="닉네임을 입력해 주세요." id="nickInput">
+            </div>
+            <div class="field">
+              <label>접속번호<span class="req">*</span></label>
+              <input type="text" placeholder="숫자 4자리를 입력해 주세요." id="codeInput" maxlength="4" inputmode="numeric">
+            </div>
+            <p class="helper-red">처음 이용하시는 분은 입력하신 접속번호로 신규 등록됩니다.</p>
+            <button class="enter-btn" id="enterBtn">입장하기</button>
+          </div>
+
+          <div class="unlocked" id="unlockedView">
+            <div class="unlocked-icon">✓</div>
+            <p class="student-title">환영해요, <span id="nickOut">은형</span>님</p>
+            <p class="student-sub-green">영어_1_(박준언)_1단원_PPT_ver1 자료가 열렸습니다.</p>
+            <div style="background:var(--bg);border-radius:10px;padding:30px;font-size:13px;color:var(--ink-mute);">자료 열람 화면 (읽기 전용)</div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SPEC NOTES -->
+  <div class="spec">
+    <h2>개발 참고사항</h2>
+    <div class="spec-grid">
+      <div class="spec-col">
+        <h3>1차 오픈 범위 <span class="tag tag-1">8/26</span></h3>
+        <ul>
+          <li>작업실 3열 → 2열 구조 변경 (내 작업 리스트 + 미리보기)</li>
+          <li>"완성함" 열 삭제, 즐겨찾기(★) 필터로 대체</li>
+          <li>즐겨찾기는 리스트 항목에서 즉시 토글 (화면 전환 없음)</li>
+          <li>학생 공유: 자료 1건당 개별 공유 URL 발급 (URL + QR)</li>
+          <li>공유 URL은 1회성 — 해당 수업(회차) 종료 시 자동 만료</li>
+          <li>학생 입장: 공유 URL 접속 후 닉네임 + 접속번호(학생 식별용 고유값) 입력 후 열람</li>
+          <li>접속번호 미입력·4자리 미만 시 시스템 알럿으로 안내</li>
+          <li>리스트에 파일 검색 + 모듈별 필터 유지 (기존 기능과 동일)</li>
+          <li>즐겨찾기 0건일 때 안내 문구 노출 ("별표를 눌러 모아보세요")</li>
+          <li>항목 호버 시 수정·삭제 아이콘 노출, 삭제는 확인 알럿(공유 링크 만료 경고 포함) 후 처리</li>
+          <li>다운로드 버튼 유지 (PPT·HWP 등 모듈 특성상 필요)</li>
+          <li>리스트 탭: 전체 / 즐겨찾기 / <b>공유함</b> (고정 필터 방식 — 자료 이동 없이 같은 리스트를 필터링)</li>
+          <li>학생 공유는 자료별로 "공유했는지" 배지 표시는 하지 않음 (여러 반에 반복 공유되는 특성상 단일 배지로 표현 의미 없음 — 추후 관리자 페이지에서 반별 공유 현황으로 확인)</li>
+          <li>공유 URL 복사 시 버튼에 완료 피드백 노출</li>
+          <li>리스트는 최신순(작업일 기준) 정렬</li>
+          <li>⚠️ 개발 시 필수 반영: "최초 방문 / 재방문" 판단 및 온보딩 노출 여부는 브라우저(localStorage)가 아닌 <b>계정(로그인 세션) 기준</b>으로 구현할 것 — 학교는 여러 교사가 같은 PC를 공유하는 경우가 많아, 브라우저 기준으로 저장하면 다른 계정으로 로그인해도 "재방문자"로 잘못 인식되어 온보딩이 노출되지 않을 수 있음</li>
+        </ul>
+      </div>
+      <div class="spec-col">
+        <h3>2차 오픈 시 논의되어야할 사항</h3>
+        <ul>
+          <li>학생 상호작용 (자료 제출 기능)</li>
+          <li>학생 제출 결과 확인 (교사용 제출 현황 화면) — 상호작용 기능과 세트로 출시</li>
+          <li>선생님에게 공유 (대상 범위: 미정)</li>
+          <li>선생님 공유 여부는 <b>보라 배지("🧑‍🏫 선생님 공유")</b>로 표시, "공유함" 탭에서 확인 — 디자인만 미리 반영, 기능은 2차에 개발</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const items = [
+  {id:1, title:"영어_1_(김은형)_4단원_미니게임", type:"미니게임", icon:"🎮", cls:"ic-minigame", date:"7월 28일", fav:true, sharedTeacher:false},
+  {id:2, title:"영어_1_(박준언)_1단원_PPT_ver1", type:"PPT", icon:"📊", cls:"ic-ppt", date:"7월 8일", fav:true, sharedTeacher:false},
+  {id:3, title:"[교과서]_math_ryu_3단원_PPT_ver1", type:"PPT", icon:"📊", cls:"ic-ppt", date:"7월 8일", fav:true, sharedTeacher:false},
+  {id:4, title:"영어_1_(김은형)_4단원_발음 연습", type:"Speaking", icon:"🎙", cls:"ic-speaking", date:"7월 28일", fav:false, sharedTeacher:false},
+  {id:5, title:"영어_1_(김은형)_4단원_학습 카드", type:"학습 카드", icon:"🗂", cls:"ic-flashcard", date:"7월 28일", fav:false, sharedTeacher:false},
+  {id:6, title:"영어_1_(박준언)_2단원_미니게임", type:"미니게임", icon:"🎮", cls:"ic-minigame", date:"7월 28일", fav:false, sharedTeacher:false},
+  {id:7, title:"[교과서]_english_park_5단원", type:"Speaking", icon:"🎙", cls:"ic-speaking", date:"7월 25일", fav:false, sharedTeacher:false}
+];
+
+let filter = 'all';
+let typeFilter = 'all';
+let searchText = '';
+let selectedId = null;
+
+function parseDate(str){
+  const m = str.match(/(\d+)월\s*(\d+)일/);
+  return m ? parseInt(m[1])*100 + parseInt(m[2]) : 0;
+}
+
+function renderList(){
+  const el = document.getElementById('itemList');
+  el.innerHTML = '';
+  const rows = items.filter(i =>
+    (filter==='all' || (filter==='fav' && i.fav) || (filter==='shared' && i.sharedTeacher)) &&
+    (typeFilter==='all' || i.type===typeFilter) &&
+    (searchText==='' || i.title.toLowerCase().includes(searchText.toLowerCase()))
+  ).sort((a,b) => parseDate(b.date) - parseDate(a.date));
+
+  if(rows.length===0){
+    const empty = document.createElement('div');
+    empty.className = 'empty-state';
+    if(filter==='fav'){
+      empty.innerHTML = `<div class="es-icon">☆</div><p>즐겨찾기한 자료가 없습니다.<br>자주 쓰는 자료에 별표를 눌러 모아보세요.</p>`;
+    } else if(filter==='shared'){
+      empty.innerHTML = `<div class="es-icon">🔗</div><p>선생님에게 공유한 자료가 없습니다.<br>선생님 공유 기능은 2차 오픈에서 제공될 예정입니다.</p>`;
+    } else {
+      empty.innerHTML = `<div class="es-icon">🔍</div><p>조건에 맞는 자료가 없습니다.</p>`;
+    }
+    el.appendChild(empty);
+    return;
+  }
+
+  rows.forEach(item=>{
+    const row = document.createElement('div');
+    row.className = 'item-row' + (selectedId===item.id ? ' selected' : '');
+    row.innerHTML = `
+      <span class="type-tag ${item.cls}">${item.type}</span>
+      <div class="item-meta">
+        <p class="item-title">${item.title}</p>
+        <div class="item-sub-row">
+          <p class="item-sub">${item.date}</p>
+          ${filter==='shared' && item.sharedTeacher ? '<span class="mini-badge teacher">🧑‍🏫 선생님 공유</span>' : ''}
+        </div>
+      </div>
+      <span class="star ${item.fav?'on':''}" data-star="${item.id}">★</span>
+      <div class="row-actions">
+        <button class="action-icon-btn edit" data-edit="${item.id}" title="이름 수정">✎</button>
+        <button class="action-icon-btn delete" data-delete="${item.id}" title="삭제">🗑</button>
+      </div>
+    `;
+    row.addEventListener('click', (e)=>{
+      if(e.target.closest('[data-star]') || e.target.closest('[data-edit]') || e.target.closest('[data-delete]')){ return; }
+      selectedId = item.id;
+      renderList();
+      showPreview(item);
+    });
+    row.querySelector('[data-star]').addEventListener('click',(e)=>{
+      e.stopPropagation();
+      item.fav = !item.fav;
+      renderList();
+    });
+    row.querySelector('[data-edit]').addEventListener('click',(e)=>{
+      e.stopPropagation();
+      const newTitle = prompt('파일명을 수정하세요.', item.title);
+      if(newTitle && newTitle.trim()){
+        item.title = newTitle.trim();
+        renderList();
+      }
+    });
+    row.querySelector('[data-delete]').addEventListener('click',(e)=>{
+      e.stopPropagation();
+      const ok = confirm('정말 삭제하시겠습니까?\n삭제한 자료는 복구할 수 없으며, 이미 발급된 학생 공유 링크가 있다면 더 이상 접근할 수 없습니다.');
+      if(ok){
+        const idx = items.findIndex(i=>i.id===item.id);
+        if(idx>-1) items.splice(idx,1);
+        if(selectedId===item.id){
+          selectedId = null;
+          document.getElementById('previewHeader').innerHTML = '<div class="preview-header-left"><p class="title" style="margin:0;">미리보기</p></div>';
+          const box = document.getElementById('previewBox');
+          box.classList.remove('filled');
+          box.innerHTML = '<p class="empty-hint">항목을 선택하면 미리보기가 표시됩니다.</p>';
+        }
+        renderList();
+      }
+    });
+    el.appendChild(row);
+  });
+}
+
+function showPreview(item){
+  const header = document.getElementById('previewHeader');
+  header.innerHTML = `
+    <div class="preview-header-left">
+      <span class="type-tag ${item.cls}">${item.type}</span>
+      <span class="name">${item.title}</span>
+      ${item.sharedTeacher ? '<span class="mini-badge teacher">🧑‍🏫 선생님 공유됨</span>' : ''}
+    </div>
+    <div class="preview-header-actions">
+      <button class="btn-mini primary" onclick="document.querySelector('[data-tab=t2]').click()">👥 학생에게 공유</button>
+      <button class="btn-icon-mini" title="다운로드">⬇</button>
+    </div>
+  `;
+  const box = document.getElementById('previewBox');
+  box.classList.add('filled');
+  box.innerHTML = `
+    <p class="preview-type" style="margin-bottom:8px;">자료 내용 영역 (${item.date} 작업)</p>
+    <div style="width:100%;background:var(--bg);border-radius:10px;padding:40px 20px;text-align:center;color:var(--ink-mute);font-size:13px;">${item.title} 콘텐츠 미리보기</div>
+    <p class="note-2nd">선생님 공유 · 제출 확인은 2차 오픈에서 추가 예정</p>
+  `;
+}
+
+const segBtns = { all: document.getElementById('segAll'), fav: document.getElementById('segFav'), shared: document.getElementById('segShared') };
+function setSeg(key){
+  filter = key;
+  Object.entries(segBtns).forEach(([k,btn]) => btn.classList.toggle('active', k===key));
+  renderList();
+}
+segBtns.all.addEventListener('click', ()=> setSeg('all'));
+segBtns.fav.addEventListener('click', ()=> setSeg('fav'));
+segBtns.shared.addEventListener('click', ()=> setSeg('shared'));
+
+document.getElementById('searchInput').addEventListener('input', function(){
+  searchText = this.value;
+  renderList();
+});
+
+const filterBtn = document.getElementById('filterBtn');
+const filterDropdown = document.getElementById('filterDropdown');
+filterBtn.addEventListener('click', (e)=>{
+  e.stopPropagation();
+  filterDropdown.classList.toggle('open');
+});
+document.addEventListener('click', ()=>{ filterDropdown.classList.remove('open'); });
+filterDropdown.querySelectorAll('.fd-item').forEach(el=>{
+  el.addEventListener('click', (e)=>{
+    e.stopPropagation();
+    typeFilter = el.dataset.type;
+    filterDropdown.querySelectorAll('.fd-item').forEach(x=>x.classList.remove('active'));
+    el.classList.add('active');
+    filterBtn.textContent = (typeFilter==='all' ? '전체 모듈' : typeFilter) + ' ▾';
+    filterDropdown.classList.remove('open');
+    renderList();
+  });
+});
+
+renderList();
+
+// tabs
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+  });
+});
+
+// fake QR pattern
+function drawQR(el){
+  const size = 9;
+  let html = `<div style="display:grid;grid-template-columns:repeat(${size},1fr);gap:2px;width:100%;height:100%;">`;
+  let h = 42;
+  for (let i=0;i<size*size;i++){
+    h = (h*1103515245 + 12345) >>> 0;
+    const on = (h>>16) % 3 !== 0;
+    const corner = (i<3)||(i>=size&&i<size+3)||(i>=size*2&&i<size*2+3)||
+                   (i%size<3 && i<size*3)||(i%size>=size-3 && i<size*3)||
+                   (i>=size*(size-3) && i%size<3);
+    html += `<div style="background:${(corner||on)?'#222226':'transparent'};border-radius:1px;"></div>`;
+  }
+  html += '</div>';
+  el.innerHTML = html;
+}
+drawQR(document.getElementById('qrModal'));
+
+// copy button feedback
+document.getElementById('copyBtn').addEventListener('click', function(){
+  const input = document.getElementById('shareUrlInput');
+  try{
+    input.select();
+    navigator.clipboard && navigator.clipboard.writeText(input.value);
+  }catch(e){}
+  const btn = this;
+  const original = btn.textContent;
+  btn.textContent = '복사됨 ✓';
+  btn.disabled = true;
+  setTimeout(()=>{ btn.textContent = original; btn.disabled = false; }, 1500);
+});
+
+// student entry
+document.getElementById('enterBtn').addEventListener('click', ()=>{
+  const codeVal = document.getElementById('codeInput').value.trim();
+  if(!/^[0-9]{4}$/.test(codeVal)){
+    alert('접속번호는 숫자 4자리로 입력해 주세요.');
+    return;
+  }
+  const nick = document.getElementById('nickInput').value.trim() || '은형';
+  document.getElementById('nickOut').textContent = nick;
+  document.getElementById('entryForm').style.display = 'none';
+  document.getElementById('unlockedView').classList.add('show');
+});
+</script>
+
+</body>
+</html>

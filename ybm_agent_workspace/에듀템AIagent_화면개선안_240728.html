@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YBM Agent 화면 개선안 검토 — 안1 · 안2</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #F5F6FA;
+    --surface: #FFFFFF;
+    --surface-2: #F0F1F7;
+    --ink: #12141C;
+    --ink-soft: #565B6E;
+    --ink-faint: #8A8FA3;
+    --border: #E2E4EE;
+    --border-strong: #C9CCDC;
+    --accent: #4B4FE0;
+    --accent-soft: #ECEBFC;
+    --accent-ink: #3A3DBE;
+    --good: #16805C;
+    --warn: #B5560A;
+    --mono: 'JetBrains Mono', ui-monospace, monospace;
+    --sans: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:var(--sans); line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px; margin:0 auto; padding:64px 32px 120px;}
+
+  /* ---------- Header ---------- */
+  header{margin-bottom:56px;}
+  .eyebrow{
+    font-family:var(--mono); font-size:15px; letter-spacing:0.06em;
+    color:var(--accent-ink); text-transform:uppercase; margin:0 0 14px;
+  }
+  h1{
+    font-size:37px; font-weight:800; letter-spacing:-0.02em; margin:0 0 14px;
+    max-width:720px;
+  }
+  header p.lead{font-size:18.5px; color:var(--ink-soft); max-width:640px; margin:0;}
+
+  .context{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:36px;
+  }
+  .context .card{
+    background:var(--surface); border:1px solid var(--border); border-radius:14px;
+    padding:18px 20px;
+  }
+  .context .card .tag{
+    font-family:var(--mono); font-size:14px; color:var(--warn); margin:0 0 8px;
+  }
+  .context .card p{margin:0; font-size:16.5px; color:var(--ink-soft);}
+  .context .card strong{display:block; color:var(--ink); font-size:17.5px; font-weight:700; margin-bottom:4px;}
+
+  /* ---------- Section ---------- */
+  .option-section{
+    position:relative; margin-top:72px; padding-top:8px;
+  }
+  .option-section .num{
+    position:absolute; top:-34px; left:-6px; font-family:var(--mono);
+    font-size:123px; font-weight:600; color:var(--ink); opacity:0.05;
+    line-height:1; pointer-events:none; user-select:none;
+  }
+  .option-head{display:flex; align-items:flex-end; justify-content:space-between; gap:24px; flex-wrap:wrap; margin-bottom:24px;}
+  .option-head .title-block .badge{
+    display:inline-block; font-family:var(--mono); font-size:14px; font-weight:500;
+    background:var(--accent-soft); color:var(--accent-ink); padding:4px 10px; border-radius:20px;
+    margin-bottom:10px;
+  }
+  .option-head h2{font-size:27px; font-weight:800; margin:0 0 6px; letter-spacing:-0.01em;}
+  .option-head .desc{font-size:17px; color:var(--ink-soft); max-width:560px; margin:0;}
+
+  .verdict{
+    font-size:15.5px; font-family:var(--mono); color:var(--ink-faint);
+    border-left:2px solid var(--border-strong); padding-left:12px; max-width:260px;
+  }
+
+  /* ---------- Prototype frame ---------- */
+  .proto{
+    background:var(--surface); border:1px solid var(--border); border-radius:18px;
+    padding:20px; display:flex; gap:16px; align-items:stretch;
+  }
+  .pdf-pane{flex:1.4; min-width:260px; transition:flex .25s ease, min-width .25s ease;}
+  .pdf-pane .pdf-body-inner{height:100%;}
+  .pdf-pane.collapsed{flex:0 0 56px; min-width:56px; max-width:56px;}
+  .pdf-pane.collapsed .pdf-body-inner{display:none;}
+  .pdf-pane .pdf-meta{
+    background:var(--surface-2); border-radius:10px; padding:10px 12px; font-size:15px;
+    color:var(--ink-soft); margin-bottom:8px;
+  }
+  .pdf-pane .pdf-body{
+    position:relative; background:var(--surface-2); border-radius:12px; height:400px; padding:16px;
+    border:1px solid var(--border);
+  }
+  .pdf-pane .pdf-body .label{font-size:14.5px; color:var(--ink-faint); margin-bottom:10px;}
+  .pdf-pane .selection-box{
+    position:absolute; left:16px; top:190px; width:210px; height:96px;
+    border:2px solid var(--accent); border-radius:8px; background:var(--accent-soft);
+  }
+  .pdf-rail{
+    display:none; flex-direction:column; align-items:center; justify-content:flex-start; gap:14px;
+    height:100%; min-height:400px; background:var(--surface-2); border:1px solid var(--border);
+    border-radius:12px; padding:16px 0; cursor:pointer;
+  }
+  .pdf-pane.collapsed .pdf-rail{display:flex;}
+  .pdf-rail .rail-icon{font-size:18px;}
+  .pdf-rail .rail-label{writing-mode:vertical-rl; font-size:12.5px; font-weight:600; color:var(--ink-soft); letter-spacing:0.02em;}
+  .pdf-rail .rail-expand{margin-top:auto; font-size:16px; color:var(--accent-ink); font-weight:700;}
+
+  .side-pane{flex:1; min-width:270px; display:flex; flex-direction:column; gap:10px;}
+  .selection-summary{
+    background:var(--accent-soft); border:1px solid #D6D5F7; border-radius:12px; padding:10px 12px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .selection-summary .k{font-size:13.5px; color:var(--accent-ink); font-weight:600; margin:0 0 3px;}
+  .selection-summary .v{font-size:15.5px; color:var(--ink); margin:0;}
+  .selection-thumb{
+    flex-shrink:0; width:44px; height:44px; border-radius:8px; background:var(--surface);
+    border:2px solid var(--accent); padding:7px 8px; display:flex; flex-direction:column;
+    justify-content:center; gap:3px;
+  }
+  .selection-thumb span{display:block; height:3.5px; border-radius:2px; background:var(--accent-soft);}
+  .selection-thumb span:nth-child(2){width:75%;}
+  .selection-thumb span:nth-child(3){width:90%;}
+
+  .panel-toolbar{display:flex; justify-content:flex-end; gap:6px; margin-bottom:10px;}
+  .toolbar-btn{
+    display:inline-flex; align-items:center; gap:4px; font-size:12.5px; font-weight:600;
+    padding:6px 10px; border-radius:20px; border:1px solid var(--border); background:var(--surface);
+    color:var(--ink-soft); cursor:pointer;
+  }
+  .toolbar-btn:hover{border-color:var(--border-strong);}
+
+  .panel{
+    background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:14px;
+    flex:1; min-height:0; display:flex; flex-direction:column;
+  }
+
+  .preview-pane{flex:1.2; min-width:270px; display:none; flex-direction:column;}
+  .preview-pane .panel{gap:8px;}
+
+  /* Option 1: big tab switcher (모듈/채팅) */
+  .tabs-lg{display:flex; gap:4px; margin-bottom:14px; background:var(--surface); border-radius:12px; padding:4px; border:1px solid var(--border-strong);}
+  .tab-btn-lg{
+    flex:1; display:flex; flex-direction:column; align-items:center; gap:2px; padding:10px 6px;
+    border-radius:9px; border:none; background:transparent; cursor:pointer; font-family:var(--sans);
+    transition:all .15s ease;
+  }
+  .tab-btn-lg .tb-icon{font-size:19px;}
+  .tab-btn-lg .tb-label{font-size:15px; font-weight:800; color:var(--ink-soft);}
+  .tab-btn-lg .tb-desc{font-size:11px; color:var(--ink-faint); font-weight:500;}
+  .tab-btn-lg.active{background:var(--accent); box-shadow:0 3px 10px rgba(75,79,224,0.25);}
+  .tab-btn-lg.active .tb-label{color:#fff;}
+  .tab-btn-lg.active .tb-desc{color:#DEDDFB;}
+
+  /* Small tabs (preview panel result switcher) */
+  .tabs{display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap;}
+  .tab-btn{
+    font-family:var(--sans); font-size:15.5px; font-weight:600; padding:7px 13px; border-radius:9px;
+    border:1px solid var(--border); background:var(--surface); color:var(--ink-faint);
+    cursor:pointer; display:flex; align-items:center; gap:6px; transition:all .15s ease;
+  }
+  .tab-btn.active{background:var(--accent-soft); border-color:#C9C8F5; color:var(--accent-ink);}
+  .tab-panel{display:none; flex:1; min-height:0;}
+  .tab-panel.active{display:flex; flex-direction:column;}
+  .pviews-wrap{flex:1; min-height:0; display:flex; flex-direction:column;}
+
+  /* Option 1: module grid (바둑판) */
+  .module-grid-wrap{flex:1; min-height:0; overflow-y:auto; padding-right:2px;}
+  .module-cat{font-size:12.5px; font-weight:700; color:var(--ink-faint); text-transform:uppercase; letter-spacing:0.04em; margin:14px 0 8px;}
+  .module-cat:first-child{margin-top:0;}
+  .module-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+  .module-card{
+    background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:10px;
+    cursor:pointer; transition:border-color .15s ease, box-shadow .15s ease, transform .1s ease;
+  }
+  .module-card:hover{border-color:var(--accent); box-shadow:0 3px 10px rgba(75,79,224,0.10); transform:translateY(-1px);}
+  .module-card .m-icon{width:30px; height:30px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:15px; margin-bottom:7px;}
+  .module-card .m-title{font-size:13.5px; font-weight:700; color:var(--ink); margin:0 0 3px;}
+  .module-card .m-sub{font-size:11.5px; color:var(--ink-soft); margin:0; line-height:1.4;}
+
+  .more-btn{
+    width:100%; font-size:14.5px; padding:8px; border-radius:9px; border:1px solid var(--border);
+    background:var(--surface); color:var(--ink-soft); cursor:pointer; margin-top:10px;
+  }
+  .hint-text{font-size:13.5px; color:var(--ink-faint); text-align:center; margin:10px 0 0;}
+
+  textarea.chat-input{
+    width:100%; flex:1; min-height:96px; font-family:var(--sans); font-size:15.5px;
+    border:1px solid var(--border); border-radius:9px; padding:10px; resize:none;
+    background:var(--surface); color:var(--ink);
+  }
+  textarea.chat-input:focus{outline:none; border-color:var(--accent);}
+  .send-btn{
+    width:100%; margin-top:8px; font-size:15.5px; font-weight:700; padding:9px; border-radius:9px;
+    border:none; background:var(--accent); color:#fff; cursor:pointer;
+  }
+
+  /* Option 2: unified chip chat */
+  .chip-row{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;}
+  .chip{
+    font-size:14.5px; font-weight:600; border-radius:20px; padding:7px 13px; cursor:pointer;
+    background:var(--accent-soft); color:var(--accent-ink); border:1px solid transparent;
+    display:flex; align-items:center; gap:6px; transition:transform .1s ease;
+  }
+  .chip:hover{transform:translateY(-1px);}
+  .chip.more{background:var(--surface); color:var(--ink-soft); border-color:var(--border);}
+  .composer{display:flex; gap:8px; margin-top:auto;}
+  .composer textarea{flex:1; min-height:52px;}
+  .composer button{flex-shrink:0; padding:0 16px; border-radius:9px; border:none; background:var(--accent); color:#fff; font-weight:700; cursor:pointer;}
+  .chat-placeholder{flex:1; display:flex; align-items:center; justify-content:center; color:var(--ink-faint); font-size:15px; text-align:center;}
+
+  /* Preview result card */
+  .result-card{
+    align-self:flex-start; max-width:100%; width:100%; background:var(--surface); border:1px solid var(--border-strong);
+    border-radius:12px; padding:12px 14px;
+  }
+  .result-card .rc-title{font-size:15.5px; font-weight:700; margin:0 0 4px;}
+  .result-card .rc-sub{font-size:14px; color:var(--ink-soft); margin:0;}
+  .save-btn{
+    margin-top:10px; width:100%; font-size:13.5px; font-weight:700; padding:8px 10px; border-radius:8px;
+    border:1px solid var(--accent); background:var(--surface); color:var(--accent-ink); cursor:pointer;
+    transition:background .15s ease;
+  }
+  .save-btn:hover{background:var(--accent-soft);}
+  .save-btn.saved{background:var(--good); border-color:var(--good); color:#fff; cursor:default;}
+
+  /* ---------- Comparison table ---------- */
+  .compare{margin-top:88px;}
+  .compare h2{font-size:25px; font-weight:800; margin:0 0 20px;}
+  table{width:100%; border-collapse:collapse; background:var(--surface); border-radius:14px; overflow:hidden; border:1px solid var(--border);}
+  th, td{padding:14px 18px; text-align:left; font-size:16.5px; border-bottom:1px solid var(--border);}
+  th{font-family:var(--mono); font-size:14px; text-transform:uppercase; letter-spacing:0.04em; color:var(--ink-faint); background:var(--surface-2); font-weight:500;}
+  tbody tr:last-child td{border-bottom:none;}
+  td.metric{color:var(--ink-soft); font-weight:600;}
+  td.g1{color:var(--ink);}
+  td.g2{color:var(--good); font-weight:600;}
+
+  /* Config card (설정형 모듈 인라인 카드) */
+  .config-card{
+    background:var(--surface); border:1px solid var(--border-strong); border-radius:12px;
+    padding:14px; margin-bottom:10px;
+  }
+  .quiz-config-wrap{flex:1; min-height:0; overflow-y:auto; display:flex; flex-direction:column; margin-bottom:0;}
+  .quiz-config-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;}
+  .quiz-config-badge{
+    display:inline-flex; align-items:center; gap:6px; font-size:13.5px; font-weight:700;
+    background:var(--accent-soft); color:var(--accent-ink); padding:6px 12px; border-radius:20px;
+  }
+  .quiz-config-close{
+    width:26px; height:26px; border-radius:50%; border:1px solid var(--border); background:var(--surface);
+    color:var(--ink-faint); cursor:pointer; font-size:13px; display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+  }
+  .field-label{font-size:13.5px; color:var(--ink-faint); margin:0 0 5px;}
+  .seg-row{display:flex; gap:4px; margin-bottom:10px;}
+  .seg-btn{
+    flex:1; font-size:14px; text-align:center; padding:6px; border-radius:6px;
+    border:1px solid var(--border); background:var(--surface); cursor:pointer; color:var(--ink-soft);
+  }
+  .seg-btn.active{background:var(--accent); color:#fff; border-color:var(--accent); font-weight:600;}
+  .num-row{display:flex; justify-content:space-between; align-items:center; font-size:14.5px; margin-bottom:6px; color:var(--ink);}
+  .num-row input{width:44px; font-size:14px; padding:4px 6px; text-align:center; border:1px solid var(--border); border-radius:6px;}
+  .num-row .unit{font-size:12.5px; color:var(--ink-faint); margin-left:6px;}
+  .info-dot{
+    display:inline-flex; align-items:center; justify-content:center; width:14px; height:14px;
+    border-radius:50%; background:var(--surface-2); color:var(--ink-faint); font-size:10px;
+    margin-left:4px; cursor:help; border:1px solid var(--border);
+  }
+  .sum-row{display:flex; justify-content:flex-end; font-size:13.5px; color:var(--accent-ink); font-weight:700; margin:2px 0 12px;}
+  .req-textarea{
+    width:100%; min-height:56px; font-family:var(--sans); font-size:13.5px; border:1px solid var(--border);
+    border-radius:8px; padding:8px 10px; resize:none; background:var(--surface); color:var(--ink); margin-top:2px;
+  }
+  .req-textarea:focus{outline:none; border-color:var(--accent);}
+  .gen-btn-gradient{
+    width:100%; font-size:15px; padding:10px; font-weight:700; border:none; border-radius:9px;
+    background:linear-gradient(90deg, var(--accent), #16A38A); color:#fff; cursor:pointer; margin-top:10px;
+    display:flex; align-items:center; justify-content:center; gap:6px;
+  }
+
+  /* 모듈로 만든 결과도 채팅으로 수정 가능함을 알리는 UI */
+  .revise-box{margin-top:10px; padding-top:10px; border-top:1px dashed var(--border-strong);}
+  .revise-label{font-size:12.5px; color:var(--ink-soft); font-weight:700; margin:0 0 6px;}
+  .revise-row{display:flex; gap:6px;}
+  .revise-row input{
+    flex:1; font-size:14px; padding:8px 10px; border:1px solid var(--border); border-radius:8px;
+    background:var(--surface); color:var(--ink);
+  }
+  .revise-row input:focus{outline:none; border-color:var(--accent);}
+  .revise-row button{
+    flex-shrink:0; width:36px; border-radius:8px; border:none; background:var(--accent); color:#fff;
+    cursor:pointer; font-weight:700;
+  }
+  .revise-hint{
+    display:none; font-size:12.5px; color:var(--accent-ink); font-weight:600; margin:0 0 8px;
+    background:var(--accent-soft); padding:7px 10px; border-radius:8px;
+  }
+  .revise-hint.show{display:block;}
+
+  footer{margin-top:56px; font-size:15px; color:var(--ink-faint); text-align:center;}
+
+  /* ---------- Onboarding modal ---------- */
+  .onb-replay{
+    display:inline-flex; align-items:center; gap:4px; margin-top:10px; font-family:var(--sans);
+    font-size:12.5px; font-weight:600; color:var(--accent-ink); background:var(--accent-soft);
+    border:none; border-radius:20px; padding:5px 12px; cursor:pointer;
+  }
+  .onb-replay:hover{background:#DEDDFB;}
+  .onb-overlay{
+    display:none; position:fixed; inset:0; background:rgba(18,20,28,.55); z-index:200;
+    align-items:center; justify-content:center; padding:20px;
+  }
+  .onb-overlay.show{display:flex;}
+  .onb-modal{
+    background:var(--surface); border-radius:18px; width:400px; max-width:100%; padding:32px 28px 26px;
+    box-shadow:0 20px 50px rgba(0,0,0,.25);
+  }
+  .onb-eyebrow{font-family:var(--mono); font-size:12.5px; letter-spacing:.05em; color:var(--accent-ink); text-transform:uppercase; margin:0 0 8px;}
+  .onb-title{font-size:20px; font-weight:800; margin:0 0 20px; letter-spacing:-.01em;}
+  .onb-steps{display:flex; flex-direction:column; gap:16px; margin-bottom:24px;}
+  .onb-step{display:flex; gap:12px; align-items:flex-start;}
+  .onb-num{
+    flex-shrink:0; width:26px; height:26px; border-radius:50%; background:var(--accent); color:#fff;
+    display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700;
+  }
+  .onb-step-title{font-size:15px; font-weight:700; color:var(--ink); margin:0 0 3px;}
+  .onb-step-desc{font-size:13.5px; color:var(--ink-soft); margin:0; line-height:1.5;}
+  .onb-close{
+    width:100%; border:none; background:var(--accent); color:#fff; border-radius:10px; padding:12px 0;
+    font-size:15px; font-weight:700; cursor:pointer;
+  }
+  .onb-close:hover{opacity:.92;}
+
+  /* ---------- Entry flow: 교과서 → 단원 선택 ---------- */
+  .acct-switch{
+    display:flex; align-items:center; gap:12px; background:var(--surface-2);
+    border:1px dashed var(--border-strong); border-radius:10px; padding:10px 14px; flex-wrap:wrap;
+  }
+  .acct-label{font-family:var(--mono); font-size:11.5px; color:var(--ink-faint);}
+  .acct-btns{display:flex; gap:6px; flex-wrap:wrap;}
+  .acct-btn{
+    font-family:var(--sans); font-size:13px; font-weight:600; padding:6px 12px; border-radius:20px;
+    border:1px solid var(--border); background:var(--surface); color:var(--ink-soft); cursor:pointer;
+  }
+  .acct-btn.active{background:var(--accent); color:#fff; border-color:var(--accent);}
+
+  .flow-screen{background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:22px;}
+  .flow-screen-head{display:flex; align-items:center; gap:12px; margin-bottom:18px;}
+  .flow-title{font-size:17.5px; font-weight:800; margin:0;}
+  .flow-sub{font-size:13.5px; color:var(--ink-soft); margin:0;}
+  .flow-back{
+    border:none; background:var(--surface-2); border-radius:8px; padding:6px 12px; font-size:12.5px;
+    font-weight:600; color:var(--ink-soft); cursor:pointer; font-family:var(--sans);
+  }
+  .flow-back:hover{background:var(--border);}
+
+  .subject-block{margin-bottom:22px;}
+  .subject-block:last-child{margin-bottom:0;}
+  .subject-label{
+    font-size:13px; font-weight:700; color:var(--accent-ink); margin:0 0 12px; text-transform:uppercase;
+    letter-spacing:.03em; font-family:var(--mono);
+  }
+  .book-grid{display:grid; grid-template-columns:repeat(4, 1fr); gap:16px;}
+  .book-cover{cursor:pointer; transition:transform .12s ease;}
+  .book-cover:hover{transform:translateY(-3px);}
+  .book-cover .cover-img{
+    width:100%; aspect-ratio:3/4; border-radius:9px; display:flex; flex-direction:column; justify-content:flex-end;
+    padding:14px 11px; color:#fff; font-weight:800; font-size:13.5px; line-height:1.35; box-shadow:0 3px 10px rgba(0,0,0,.14);
+  }
+  .book-cover .cover-pub{font-size:11px; font-weight:600; color:var(--ink-faint); margin:7px 2px 0; text-align:center;}
+
+  .lesson-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(155px,1fr)); gap:10px;}
+  .lesson-card{
+    border:1px solid var(--border); border-radius:10px; padding:13px; cursor:pointer; background:var(--surface-2);
+    transition:border-color .12s ease, background .12s ease;
+  }
+  .lesson-card:hover{border-color:var(--accent); background:var(--accent-soft);}
+  .lesson-num{font-family:var(--mono); font-size:11px; color:var(--accent-ink); margin:0 0 4px;}
+  .lesson-name{font-size:13.5px; font-weight:700; color:var(--ink); margin:0 0 2px;}
+  .lesson-page{font-size:11.5px; color:var(--ink-faint); margin:0;}
+
+  @media (max-width:860px){
+    .proto{flex-direction:column;}
+    .context{grid-template-columns:1fr;}
+    .pdf-pane.collapsed{max-width:none; min-width:0;}
+    .module-grid{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <p class="eyebrow">YBM Agent · 내부 검토용</p>
+    <h1>PDF 학습자료 생성 화면, 두 개선안 비교</h1>
+    <p class="lead">현재 3열 레이아웃은 "모듈 선택"과 "채팅 입력" 두 가지 방법이 있다는 사실 자체를 사용자가 놓치기 쉽다는 지적이 있었습니다. 아래 두 안은 이 문제를 각각 다른 방식으로 풀고, 결과물은 채팅 로그가 아니라 오른쪽 미리보기 패널에 고정되며, 이때 왼쪽 PDF 영역은 노트북LM처럼 자동으로 좁아집니다.</p>
+
+    <div class="context">
+      <div class="card">
+        <p class="tag">문제</p>
+        <strong>진입 경로 발견성 낮음</strong>
+        <p>모듈과 채팅이 화면 서로 다른 구석에 있어, 두 가지 방법이 있다는 걸 모르고 지나갈 수 있음.</p>
+      </div>
+      <div class="card">
+        <p class="tag">제약</p>
+        <strong>2학기 라이브 목표</strong>
+        <p>개발 리소스와 안정성 여유가 없어, 로직 변경이 적고 리스크가 낮은 안이 우선.</p>
+      </div>
+      <div class="card">
+        <p class="tag">고정 조건</p>
+        <strong>PDF는 넓게 보여야 함</strong>
+        <p>기본은 넓게 유지하되, 결과 생성 시에만 자동으로 좁아지고 펼치기 버튼으로 즉시 복귀.</p>
+      </div>
+    </div>
+  </header>
+
+
+  <!-- ============ ENTRY FLOW: 교과서 → 단원 선택 ============ -->
+  <section class="option-section">
+    <span class="num">00</span>
+    <div class="option-head">
+      <div class="title-block">
+        <span class="badge">신규 · "새 자료 만들기" 진입 화면</span>
+        <h2>계정에 맞는 교과서 선택 → 단원 선택</h2>
+        <p class="desc">별도의 PDF 업로드 없이, 로그인한 계정의 학교급·과목에 맞는 교과서 표지만 자동으로 필터링되어 보입니다. 교과서를 고르면 단원(Lesson) 목록이 뜨고, 단원을 고르면 아래 안 1 / 안 2 영역 선택 화면으로 이어집니다.</p>
+      </div>
+      <div class="verdict">계정 미리보기를 바꿔가며 확인해보세요 →<br>초등은 영어·수학이 함께, 중·고는 담당 과목만 보입니다</div>
+    </div>
+
+    <div class="proto" style="flex-direction:column; gap:16px; align-items:stretch;">
+      <div class="acct-switch">
+        <span class="acct-label">🔧 미리보기용 계정 전환 (실제 서비스엔 없는 데모용 버튼)</span>
+        <div class="acct-btns">
+          <button class="acct-btn active" data-acct="elem">초등 교사</button>
+          <button class="acct-btn" data-acct="mid-eng">중·고 영어 교사</button>
+          <button class="acct-btn" data-acct="mid-math">중·고 수학 교사</button>
+        </div>
+      </div>
+
+      <!-- SCREEN A: 교과서 선택 -->
+      <div class="flow-screen" id="screenBook">
+        <div class="flow-screen-head">
+          <div>
+            <p class="flow-title">교과서 선택</p>
+            <p class="flow-sub" id="acctSubText">초등 교사 계정 — 영어·수학 교과서가 모두 보입니다.</p>
+          </div>
+        </div>
+        <div id="bookSubjectWrap"></div>
+      </div>
+
+      <!-- SCREEN B: 단원 선택 -->
+      <div class="flow-screen" id="screenLesson" style="display:none;">
+        <div class="flow-screen-head">
+          <button class="flow-back" onclick="backToBooks()">‹ 교과서 목록</button>
+          <div>
+            <p class="flow-title" id="lessonBookTitle" style="margin-bottom:2px;"></p>
+            <p class="flow-sub">단원을 고르면 아래 안 1 / 안 2 화면으로 이동합니다</p>
+          </div>
+        </div>
+        <div class="lesson-grid" id="lessonGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ OPTION 1 ============ -->
+  <section class="option-section">
+    <span class="num">01</span>
+    <div class="option-head">
+      <div class="title-block">
+        <span class="badge">안 1 · 탭형 제자리 확장</span>
+        <h2>모듈 8개를 그리드로 한눈에, 채팅과 탭으로 대등하게</h2>
+        <p class="desc">영역 선택 직후 "모듈"과 "채팅"을 큼직한 탭으로 대등하게 제시합니다. 모듈 탭을 고르면 8개 활동지 모듈이 그리드로 한 화면에 모두 보이고, 클릭 즉시 오른쪽에 결과 미리보기가 뜨면서 왼쪽 PDF는 자동으로 좁아집니다.</p>
+      </div>
+      <div class="verdict">직접 눌러보세요 →<br>모듈 클릭 시 미리보기가 뜨고 PDF가 자동으로 접힙니다<button class="onb-replay" onclick="showOnboarding('opt1')">❓ 사용법 다시보기</button></div>
+    </div>
+
+    <div class="proto">
+      <div class="pdf-pane" id="opt1-pdf">
+        <div class="pdf-rail" onclick="pdfExpand('opt1')">
+          <span class="rail-icon">📄</span>
+          <span class="rail-label">Lesson 8 · p.136</span>
+          <span class="rail-expand">⟩</span>
+        </div>
+        <div class="pdf-body-inner">
+          <div class="pdf-meta">Lesson 8 · p.136</div>
+          <div class="pdf-body" style="height:520px;">
+            <div class="label">교과서 페이지 전체 보기</div>
+            <div class="selection-box"></div>
+          </div>
+        </div>
+      </div>
+      <div class="side-pane">
+        <div class="selection-summary">
+          <div class="selection-thumb"><span></span><span></span><span></span></div>
+          <div>
+            <p class="k">선택한 영역</p>
+            <p class="v">대화문 텍스트 · 3문장</p>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-toolbar">
+            <button class="toolbar-btn">↺ 이전 대화</button>
+            <button class="toolbar-btn" onclick="resetConversation('opt1')">🔄 대화 리셋</button>
+          </div>
+          <div class="tabs-lg">
+            <button class="tab-btn-lg active" id="opt1-tab-module" onclick="opt1Show('module')">
+              <span class="tb-icon">🧩</span>
+              <span class="tb-label">모듈</span>
+              <span class="tb-desc">8개 활동지 바로 생성</span>
+            </button>
+            <button class="tab-btn-lg" id="opt1-tab-chat" onclick="opt1Show('chat')">
+              <span class="tb-icon">💬</span>
+              <span class="tb-label">채팅</span>
+              <span class="tb-desc">무엇이든 자유롭게 요청</span>
+            </button>
+          </div>
+
+          <div class="tab-panel active" id="opt1-panel-module">
+            <div class="module-grid-wrap" id="opt1-module-grid-wrap">
+              <p class="module-cat">학습자료</p>
+              <div class="module-grid">
+                <div class="module-card" onclick="generateResult('opt1','PPT 슬라이드 생성','ppt','📊 PPT 슬라이드','📊 PPT')">
+                  <div class="m-icon" style="background:#FCE7E9;color:#D64550;">🔒</div>
+                  <p class="m-title">PPT 만들기</p>
+                  <p class="m-sub">문서를 슬라이드로 변환하여 목차와 스크립트를 생성합니다.</p>
+                </div>
+                <div class="module-card" onclick="generateResult('opt1','학습 카드 생성','flashcard','🗂️ 학습 카드','🗂️ 학습카드')">
+                  <div class="m-icon" style="background:#EDEBFB;color:#6A5ACD;">🗂️</div>
+                  <p class="m-title">학습 카드 생성</p>
+                  <p class="m-sub">핵심 단어·숙어로 단어장 학습카드를 생성합니다.</p>
+                </div>
+              </div>
+              <p class="module-cat">활동지</p>
+              <div class="module-grid">
+                <div class="module-card" onclick="generateResult('opt1','Speaking 활동지 생성','speaking','🎙️ Speaking 활동지','🎙️ Speaking')">
+                  <div class="m-icon" style="background:#E4F0FB;color:#2B7FD1;">🎙️</div>
+                  <p class="m-title">Speaking</p>
+                  <p class="m-sub">발음 연습을 위한 활동지를 생성합니다.</p>
+                </div>
+                <div class="module-card" onclick="generateResult('opt1','Writing 활동지 생성','writing','✏️ Writing 활동지','✏️ Writing')">
+                  <div class="m-icon" style="background:#F3ECFB;color:#8B5FBF;">✏️</div>
+                  <p class="m-title">Writing</p>
+                  <p class="m-sub">빈칸 채우기·표 보고 쓰기 등 작문 문제를 생성합니다.</p>
+                </div>
+                <div class="module-card" onclick="generateResult('opt1','Listening 활동지 생성','listening','🎧 Listening 활동지','🎧 Listening')">
+                  <div class="m-icon" style="background:#E3F6F3;color:#159C8B;">🎧</div>
+                  <p class="m-title">Listening</p>
+                  <p class="m-sub">듣기 연습 및 평가를 위한 활동지를 생성합니다.</p>
+                </div>
+                <div class="module-card" onclick="generateResult('opt1','Reading 문제 생성','reading','📖 Reading 문제','📖 Reading')">
+                  <div class="m-icon" style="background:#E8F6E9;color:#2E9E4F;">📖</div>
+                  <p class="m-title">Reading</p>
+                  <p class="m-sub">교과서 본문에서 독해 문제를 출제합니다.</p>
+                </div>
+                <div class="module-card" onclick="opt1ShowQuizConfig()">
+                  <div class="m-icon" style="background:#FDEEDD;color:#D97706;">📄</div>
+                  <p class="m-title">문제지 생성</p>
+                  <p class="m-sub">어휘·어법·대화·독해 문제를 자동 출제합니다.</p>
+                </div>
+                <div class="module-card" onclick="generateResult('opt1','미니게임 워크시트 생성','minigame','🎮 미니게임 워크시트','🎮 미니게임')">
+                  <div class="m-icon" style="background:#EAF1FE;color:#3B6FD4;">🎮</div>
+                  <p class="m-title">미니 게임</p>
+                  <p class="m-sub">문장 배열·선 긋기 등 인터랙티브 워크시트를 생성합니다.</p>
+                </div>
+              </div>
+            </div>
+            <p class="hint-text" id="opt1-module-hint">모듈을 클릭하면 바로 생성되어 오른쪽에 미리보기가 뜹니다</p>
+
+            <div class="config-card quiz-config-wrap" id="opt1-quiz-config" style="display:none;">
+              <div class="quiz-config-head">
+                <span class="quiz-config-badge">📄 문제지 설정</span>
+                <button class="quiz-config-close" onclick="opt1BackToGrid()">✕</button>
+              </div>
+              <p class="field-label">학교급</p>
+              <div class="seg-row" data-field="school">
+                <div class="seg-btn" onclick="selectSeg(this)">초등학교</div>
+                <div class="seg-btn active" onclick="selectSeg(this)">중학교</div>
+                <div class="seg-btn" onclick="selectSeg(this)">고등학교</div>
+              </div>
+              <p class="field-label">학년</p>
+              <div class="seg-row" data-field="grade">
+                <div class="seg-btn active" onclick="selectSeg(this)">1학년</div>
+                <div class="seg-btn" onclick="selectSeg(this)">2학년</div>
+                <div class="seg-btn" onclick="selectSeg(this)">3학년</div>
+              </div>
+              <p class="field-label">카테고리별 문제 수</p>
+              <div class="num-row"><span>어휘 <span class="info-dot" title="단어 의미·활용 문제">i</span></span><span><input type="text" value="3" id="opt1-q-voca" oninput="updateQuizSum('opt1')"><span class="unit">문제</span></span></div>
+              <div class="num-row"><span>어법 <span class="info-dot" title="문법 요소 활용 문제">i</span></span><span><input type="text" value="3" id="opt1-q-grammar" oninput="updateQuizSum('opt1')"><span class="unit">문제</span></span></div>
+              <div class="num-row"><span>대화 <span class="info-dot" title="대화문 이해 문제">i</span></span><span><input type="text" value="3" id="opt1-q-dialog" oninput="updateQuizSum('opt1')"><span class="unit">문제</span></span></div>
+              <div class="num-row"><span>독해 <span class="info-dot" title="지문 독해 문제">i</span></span><span><input type="text" value="3" id="opt1-q-reading" oninput="updateQuizSum('opt1')"><span class="unit">문제</span></span></div>
+              <div class="sum-row">합계 <span id="opt1-q-sum">12</span>문제</div>
+              <p class="field-label">난이도</p>
+              <div class="seg-row" data-field="level">
+                <div class="seg-btn" onclick="selectSeg(this)">하 (기초)</div>
+                <div class="seg-btn active" onclick="selectSeg(this)">중 (표준)</div>
+                <div class="seg-btn" onclick="selectSeg(this)">상 (심화)</div>
+              </div>
+              <p class="field-label">요청사항 <span style="font-weight:400; color:var(--ink-faint); font-size:12px;">(선택 — 비워두면 자동 생성, 적으면 꼭 반영)</span></p>
+              <textarea class="req-textarea" placeholder="예: 빈칸 문제 위주로, 더 쉽게, 특정 단원 강조"></textarea>
+              <button class="gen-btn-gradient" onclick="opt1QuizGenerate()">✨ 문제지 생성</button>
+            </div>
+          </div>
+
+          <div class="tab-panel" id="opt1-panel-chat">
+            <p class="hint-text" style="margin:0 0 10px; text-align:left;">이 영역으로 무엇이든 요청해보세요</p>
+            <textarea class="chat-input" id="opt1-chat-input" placeholder="예: 이 대화문으로 3턴짜리 롤플레이 대본 만들어줘"></textarea>
+            <button class="send-btn" onclick="opt1SendChat()">보내기 ↗</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="preview-pane" id="opt1-preview">
+        <div class="panel">
+          <div class="tabs" id="opt1-ptabs"></div>
+          <div class="pviews-wrap" id="opt1-pviews"></div>
+          <div class="revise-box">
+            <p class="revise-label">💬 모듈로 만든 결과도 채팅으로 바로 수정하세요</p>
+            <div class="revise-row">
+              <input type="text" id="opt1-revise-input" placeholder="예: 3번 문제만 더 쉽게 해줘">
+              <button onclick="opt1Revise()">↗</button>
+            </div>
+          </div>
+          <button class="more-btn" onclick="pdfExpand('opt1')">⟨ PDF 펼치기</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ OPTION 2 ============ -->
+  <section class="option-section">
+    <span class="num">02</span>
+    <div class="option-head">
+      <div class="title-block">
+        <span class="badge">안 2 · 통합 채팅 + 제안 칩</span>
+        <h2>입력창은 하나, 결과는 오른쪽에 고정 미리보기</h2>
+        <p class="desc">"모듈 vs 채팅"이라는 갈래 자체를 없앱니다. 채팅 입력창 하나만 있고, 선택 영역에 맞는 모듈은 입력창 위 칩으로 떠서 누르면 바로 생성됩니다. 결과는 채팅 로그가 아니라 오른쪽 미리보기 패널에 고정되고, 이때 왼쪽 PDF는 자동으로 좁아집니다.</p>
+      </div>
+      <div class="verdict">직접 눌러보세요 →<br>칩 클릭 시 즉시 생성되고 PDF가 자동으로 접힙니다<button class="onb-replay" onclick="showOnboarding('opt2')">❓ 사용법 다시보기</button></div>
+    </div>
+
+    <div class="proto">
+      <div class="pdf-pane" id="opt2-pdf">
+        <div class="pdf-rail" onclick="pdfExpand('opt2')">
+          <span class="rail-icon">📄</span>
+          <span class="rail-label">Lesson 8 · p.136</span>
+          <span class="rail-expand">⟩</span>
+        </div>
+        <div class="pdf-body-inner">
+          <div class="pdf-meta">Lesson 8 · p.136</div>
+          <div class="pdf-body">
+            <div class="label">교과서 페이지 전체 보기</div>
+            <div class="selection-box"></div>
+          </div>
+        </div>
+      </div>
+      <div class="side-pane">
+        <div class="selection-summary">
+          <div class="selection-thumb"><span></span><span></span><span></span></div>
+          <div>
+            <p class="k">선택한 영역</p>
+            <p class="v">대화문 텍스트 · 3문장</p>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-toolbar">
+            <button class="toolbar-btn">↺ 이전 대화</button>
+            <button class="toolbar-btn" onclick="resetConversation('opt2')">🔄 대화 리셋</button>
+          </div>
+          <div class="chat-placeholder" id="opt2-placeholder">이 영역으로 무엇이든 요청해보세요</div>
+
+          <div class="config-card" id="opt2-config" style="display:none;">
+            <div class="quiz-config-head">
+              <span class="quiz-config-badge">📄 문제지 설정</span>
+              <button class="quiz-config-close" onclick="opt2CloseConfig()">✕</button>
+            </div>
+            <p class="field-label">학교급</p>
+            <div class="seg-row" data-field="school">
+              <div class="seg-btn" onclick="selectSeg(this)">초등학교</div>
+              <div class="seg-btn active" onclick="selectSeg(this)">중학교</div>
+              <div class="seg-btn" onclick="selectSeg(this)">고등학교</div>
+            </div>
+            <p class="field-label">학년</p>
+            <div class="seg-row" data-field="grade">
+              <div class="seg-btn active" onclick="selectSeg(this)">1학년</div>
+              <div class="seg-btn" onclick="selectSeg(this)">2학년</div>
+              <div class="seg-btn" onclick="selectSeg(this)">3학년</div>
+            </div>
+            <p class="field-label">카테고리별 문제 수</p>
+            <div class="num-row"><span>어휘 <span class="info-dot" title="단어 의미·활용 문제">i</span></span><span><input type="text" value="3" id="opt2-q-voca" oninput="updateQuizSum('opt2')"><span class="unit">문제</span></span></div>
+            <div class="num-row"><span>어법 <span class="info-dot" title="문법 요소 활용 문제">i</span></span><span><input type="text" value="3" id="opt2-q-grammar" oninput="updateQuizSum('opt2')"><span class="unit">문제</span></span></div>
+            <div class="num-row"><span>대화 <span class="info-dot" title="대화문 이해 문제">i</span></span><span><input type="text" value="3" id="opt2-q-dialog" oninput="updateQuizSum('opt2')"><span class="unit">문제</span></span></div>
+            <div class="num-row"><span>독해 <span class="info-dot" title="지문 독해 문제">i</span></span><span><input type="text" value="3" id="opt2-q-reading" oninput="updateQuizSum('opt2')"><span class="unit">문제</span></span></div>
+            <div class="sum-row">합계 <span id="opt2-q-sum">12</span>문제</div>
+            <p class="field-label">난이도</p>
+            <div class="seg-row" data-field="level">
+              <div class="seg-btn" onclick="selectSeg(this)">하 (기초)</div>
+              <div class="seg-btn active" onclick="selectSeg(this)">중 (표준)</div>
+              <div class="seg-btn" onclick="selectSeg(this)">상 (심화)</div>
+            </div>
+            <p class="field-label">요청사항 <span style="font-weight:400; color:var(--ink-faint); font-size:12px;">(선택 — 비워두면 자동 생성, 적으면 꼭 반영)</span></p>
+            <textarea class="req-textarea" placeholder="예: 빈칸 문제 위주로, 더 쉽게, 특정 단원 강조"></textarea>
+            <button class="gen-btn-gradient" onclick="opt2Generate()">✨ 문제지 생성</button>
+          </div>
+
+          <p class="hint-text" style="text-align:left; margin:12px 0 6px;">빠른 시작 — 🎙️🎧는 즉시 전송, 📄는 세부 설정 필요</p>
+          <div class="chip-row">
+            <div class="chip" onclick="generateResult('opt2','Speaking 활동지 생성','speaking','🎙️ Speaking 활동지','🎙️ Speaking')">🎙️ Speaking 활동지 만들기</div>
+            <div class="chip" onclick="generateResult('opt2','Listening 활동지 생성','listening','🎧 Listening 활동지','🎧 Listening')">🎧 Listening 활동지 만들기</div>
+            <div class="chip" onclick="opt2ToggleConfig()">📄 문제지 생성</div>
+            <div class="chip more">더 보기 +6</div>
+          </div>
+          <p class="revise-hint" id="opt2-revise-hint">💬 모듈로 만든 결과도, 여기 이어서 입력하면 채팅으로 바로 수정됩니다</p>
+          <div class="composer">
+            <textarea id="opt2-input" placeholder="무엇을 만들지 직접 입력하거나, 위 칩을 눌러보세요"></textarea>
+            <button onclick="opt2SendChat()">↗</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="preview-pane" id="opt2-preview">
+        <div class="panel">
+          <div class="tabs" id="opt2-ptabs"></div>
+          <div class="pviews-wrap" id="opt2-pviews"></div>
+          <p class="hint-text">채팅으로 "더 쉽게 해줘"처럼 요청하면 이 카드가 갱신됩니다 — 아래 채팅창에 이어서 입력해보세요</p>
+          <button class="more-btn" onclick="pdfExpand('opt2')">⟨ PDF 펼치기</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ COMPARISON ============ -->
+  <section class="compare">
+    <h2>비교</h2>
+    <table>
+      <thead>
+        <tr><th>기준</th><th>안 1 · 탭형</th><th>안 2 · 칩형</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="metric">발견성</td><td class="g1">높음 — 선택 직후 갈림길을 명시적으로 제시</td><td class="g2">매우 높음 — 애초에 선택지가 하나뿐, 칩은 보조 수단</td></tr>
+        <tr><td class="metric">모듈 노출</td><td class="g2">8개 모듈이 그리드로 한눈에 보임</td><td class="g1">빠른 시작 칩 2~3개 + '더 보기'로 나머지 노출</td></tr>
+        <tr><td class="metric">상태 관리 복잡도</td><td class="g1">있음 — 탭 상태, 확장/축소, 미리보기 패널 상태</td><td class="g2">낮음 — 입력창 하나 + 미리보기 패널 상태</td></tr>
+        <tr><td class="metric">개발 리스크</td><td class="g1">중간 — 새 인터랙션 패턴 + 미리보기 패널 신설</td><td class="g2">낮음~중간 — 기존 채팅 위에 칩 목록 + 미리보기 패널 신설</td></tr>
+        <tr><td class="metric">PDF 가독성</td><td class="g2">기본은 넓게, 결과 생성 시에만 자동 축소 · 펼치기 버튼으로 즉시 복귀</td><td class="g2">동일</td></tr>
+        <tr><td class="metric">기존 화면과의 차이</td><td class="g1">큼 — 새로운 탭/전환 UI 학습 필요</td><td class="g2">작음 — 기존 채팅 UX에 가까움</td></tr>
+        <tr><td class="metric">세부 설정 모듈 (문제지 생성 등)</td><td class="g1">가능 — 모듈 그리드 카드가 곧 진입점</td><td class="g2">가능 — '설정형 칩'이 인라인 설정 카드로 펼쳐짐</td></tr>
+        <tr><td class="metric">생성 후 채팅으로 수정</td><td class="g2">가능 — 같은 대화 맥락에 결과가 남고 미리보기가 갱신됨</td><td class="g2">가능 — 애초에 하나의 채팅 흐름, 미리보기가 갱신됨</td></tr>
+        <tr><td class="metric">결과가 여러 개일 때</td><td class="g2">탭으로 즉시 전환, 스크롤 불필요</td><td class="g2">탭으로 즉시 전환, 스크롤 불필요</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <footer>내부 논의용 와이어프레임 · 실제 수치·문구는 확정안 아님</footer>
+
+</div>
+
+<!-- ============ ONBOARDING · 안 1 ============ -->
+<div class="onb-overlay" id="onb-opt1">
+  <div class="onb-modal">
+    <p class="onb-eyebrow">안 1 · 탭형 · 사용법</p>
+    <h3 class="onb-title">이렇게 사용하세요</h3>
+    <div class="onb-steps">
+      <div class="onb-step">
+        <span class="onb-num">1</span>
+        <div>
+          <p class="onb-step-title">영역 선택</p>
+          <p class="onb-step-desc">PDF에서 원하는 텍스트나 대화문을 드래그해 선택하세요.</p>
+        </div>
+      </div>
+      <div class="onb-step">
+        <span class="onb-num">2</span>
+        <div>
+          <p class="onb-step-title">모듈 또는 채팅으로 요청</p>
+          <p class="onb-step-desc">모듈 탭에서 원하는 활동지를 바로 클릭하거나, 채팅 탭에서 자유롭게 요청하세요.</p>
+        </div>
+      </div>
+      <div class="onb-step">
+        <span class="onb-num">3</span>
+        <div>
+          <p class="onb-step-title">확인하고 저장</p>
+          <p class="onb-step-desc">오른쪽 미리보기에서 결과를 확인하고, 채팅으로 이어서 수정하거나 작업실에 저장하세요.</p>
+        </div>
+      </div>
+    </div>
+    <button class="onb-close" onclick="closeOnboarding('opt1')">시작하기</button>
+  </div>
+</div>
+
+<!-- ============ ONBOARDING · 안 2 ============ -->
+<div class="onb-overlay" id="onb-opt2">
+  <div class="onb-modal">
+    <p class="onb-eyebrow">안 2 · 칩형 · 사용법</p>
+    <h3 class="onb-title">이렇게 사용하세요</h3>
+    <div class="onb-steps">
+      <div class="onb-step">
+        <span class="onb-num">1</span>
+        <div>
+          <p class="onb-step-title">영역 선택</p>
+          <p class="onb-step-desc">PDF에서 원하는 텍스트나 대화문을 드래그해 선택하세요.</p>
+        </div>
+      </div>
+      <div class="onb-step">
+        <span class="onb-num">2</span>
+        <div>
+          <p class="onb-step-title">칩을 클릭하거나 직접 입력</p>
+          <p class="onb-step-desc">추천 칩을 눌러 바로 생성하거나, 아래 입력창에 원하는 내용을 자유롭게 입력하세요.</p>
+        </div>
+      </div>
+      <div class="onb-step">
+        <span class="onb-num">3</span>
+        <div>
+          <p class="onb-step-title">확인하고 저장</p>
+          <p class="onb-step-desc">오른쪽 미리보기에서 결과를 확인하고, 이어서 입력해 수정하거나 작업실에 저장하세요.</p>
+        </div>
+      </div>
+    </div>
+    <button class="onb-close" onclick="closeOnboarding('opt2')">시작하기</button>
+  </div>
+</div>
+
+<script>
+  function opt1Show(which){
+    document.getElementById('opt1-tab-module').classList.toggle('active', which==='module');
+    document.getElementById('opt1-tab-chat').classList.toggle('active', which==='chat');
+    document.getElementById('opt1-panel-module').classList.toggle('active', which==='module');
+    document.getElementById('opt1-panel-chat').classList.toggle('active', which==='chat');
+  }
+  function opt1SendChat(){
+    const input = document.getElementById('opt1-chat-input');
+    const val = input.value.trim();
+    if(!val) return;
+    generateResult('opt1', val);
+    input.value = '';
+  }
+
+  function opt2ToggleConfig(){
+    const card = document.getElementById('opt2-config');
+    const showing = card.style.display !== 'none';
+    card.style.display = showing ? 'none' : 'block';
+    document.getElementById('opt2-placeholder').style.display = showing ? 'flex' : 'none';
+  }
+  function opt2CloseConfig(){
+    document.getElementById('opt2-config').style.display = 'none';
+    document.getElementById('opt2-placeholder').style.display = 'flex';
+  }
+  function opt2Generate(){
+    const summary = quizSummary('opt2');
+    opt2CloseConfig();
+    document.getElementById('opt2-placeholder').textContent = '문제지가 생성되었습니다 ✓ (데모)';
+    generateResult('opt2', summary, 'quiz', '📄 문제지');
+  }
+  function opt2SendChat(){
+    const input = document.getElementById('opt2-input');
+    const val = input.value.trim();
+    if(!val) return;
+    generateResult('opt2', val);
+    input.value = '';
+  }
+  function opt2Revise(){
+    const input = document.getElementById('opt2-input');
+    const val = input.value.trim();
+    if(!val) return;
+    generateResult('opt2', val, previewState.opt2.active || undefined);
+    input.value = '';
+  }
+
+  /* 문제지 설정 폼: 세그먼트 선택 · 합계 계산 · 요약 생성 */
+  function selectSeg(el){
+    Array.from(el.parentElement.children).forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+  }
+  function updateQuizSum(id){
+    const cats = ['voca','grammar','dialog','reading'];
+    let sum = 0;
+    cats.forEach(k => { sum += Number(document.getElementById(id + '-q-' + k).value) || 0; });
+    document.getElementById(id + '-q-sum').textContent = sum;
+  }
+  function activeSeg(id, field, containerId){
+    return document.querySelector('#' + containerId + ' .seg-row[data-field="' + field + '"] .active').textContent;
+  }
+  function quizSummary(id){
+    const containerId = id === 'opt1' ? 'opt1-quiz-config' : 'opt2-config';
+    const school = activeSeg(id, 'school', containerId);
+    const grade = activeSeg(id, 'grade', containerId);
+    const level = activeSeg(id, 'level', containerId);
+    const sum = document.getElementById(id + '-q-sum').textContent;
+    const voca = document.getElementById(id + '-q-voca').value;
+    const grammar = document.getElementById(id + '-q-grammar').value;
+    const dialog = document.getElementById(id + '-q-dialog').value;
+    const reading = document.getElementById(id + '-q-reading').value;
+    return school + ' ' + grade + ' · 어휘' + voca + ' 어법' + grammar + ' 대화' + dialog + ' 독해' + reading + ' · ' + level + ' · 총 ' + sum + '문제';
+  }
+
+  /* 안1: 문제지 모듈 클릭 → 그리드 대신 설정 폼 표시 */
+  function opt1ShowQuizConfig(){
+    document.getElementById('opt1-module-grid-wrap').style.display = 'none';
+    document.getElementById('opt1-module-hint').style.display = 'none';
+    document.getElementById('opt1-quiz-config').style.display = 'flex';
+  }
+  function opt1BackToGrid(){
+    document.getElementById('opt1-quiz-config').style.display = 'none';
+    document.getElementById('opt1-module-grid-wrap').style.display = 'block';
+    document.getElementById('opt1-module-hint').style.display = 'block';
+  }
+  function opt1QuizGenerate(){
+    const summary = quizSummary('opt1');
+    opt1BackToGrid();
+    generateResult('opt1', summary, 'quiz', '📄 문제지');
+  }
+  function opt1Revise(){
+    const input = document.getElementById('opt1-revise-input');
+    const val = input.value.trim();
+    if(!val) return;
+    generateResult('opt1', val, previewState.opt1.active || undefined);
+    input.value = '';
+  }
+
+  /* 공통: 결과가 여러 개면 결과마다 탭이 하나씩 생김 (모듈/문제지 이름표) */
+  const previewState = {
+    opt1: { keys: [], active: null },
+    opt2: { keys: [], active: null }
+  };
+
+  function ensureTab(id, key, tabLabel){
+    const state = previewState[id];
+    if(state.keys.includes(key)) return;
+    state.keys.push(key);
+
+    const tabBtn = document.createElement('button');
+    tabBtn.className = 'tab-btn';
+    tabBtn.id = id + '-ptab-' + key;
+    tabBtn.textContent = tabLabel;
+    tabBtn.onclick = function(){ setPreviewTab(id, key); };
+    document.getElementById(id + '-ptabs').appendChild(tabBtn);
+
+    const panel = document.createElement('div');
+    panel.className = 'tab-panel';
+    panel.id = id + '-pview-' + key;
+    panel.innerHTML =
+      '<div class="result-card">' +
+        '<p class="rc-title" id="' + id + '-presult-' + key + '-title"></p>' +
+        '<p class="rc-sub" id="' + id + '-presult-' + key + '-sub">아직 생성되지 않음</p>' +
+        '<button class="save-btn" id="' + id + '-presult-' + key + '-save" onclick="saveResult(\'' + id + '\',\'' + key + '\')">💾 작업실에 저장</button>' +
+      '</div>';
+    document.getElementById(id + '-pviews').appendChild(panel);
+  }
+
+  /* 결과 생성 → 해당 결과의 탭에 표시 + 미리보기 패널 표시 + PDF 자동 축소 (NotebookLM 방식) */
+  function generateResult(id, text, key, title, tabLabel){
+    key = key || (text.includes('문제지') ? 'quiz' : 'chat');
+    title = title || (key === 'quiz' ? '📄 문제지' : '📝 결과');
+    tabLabel = tabLabel || title;
+
+    const isNew = !previewState[id].keys.includes(key);
+    ensureTab(id, key, tabLabel);
+
+    const titleEl = document.getElementById(id + '-presult-' + key + '-title');
+    const subEl = document.getElementById(id + '-presult-' + key + '-sub');
+    titleEl.textContent = title;
+    subEl.textContent = (isNew ? '생성됨 · ' : '갱신됨 · ') + text.slice(0, 26);
+
+    const saveBtn = document.getElementById(id + '-presult-' + key + '-save');
+    saveBtn.textContent = '💾 작업실에 저장';
+    saveBtn.classList.remove('saved');
+    saveBtn.disabled = false;
+
+    document.getElementById(id + '-preview').style.display = 'flex';
+    document.getElementById(id + '-pdf').classList.add('collapsed');
+    setPreviewTab(id, key);
+    if(id === 'opt2') document.getElementById('opt2-revise-hint').classList.add('show');
+  }
+  function setPreviewTab(id, key){
+    const state = previewState[id];
+    state.active = key;
+    state.keys.forEach(function(k){
+      document.getElementById(id + '-ptab-' + k).classList.toggle('active', k === key);
+      document.getElementById(id + '-pview-' + k).classList.toggle('active', k === key);
+    });
+  }
+  function pdfExpand(id){
+    document.getElementById(id + '-pdf').classList.remove('collapsed');
+  }
+  function saveResult(id, key){
+    const btn = document.getElementById(id + '-presult-' + key + '-save');
+    btn.textContent = '✓ 작업실에 저장됨';
+    btn.classList.add('saved');
+    btn.disabled = true;
+  }
+
+  /* 대화 리셋: 생성된 결과 탭 · PDF 축소 · 입력값을 모두 초기 상태로 되돌림 */
+  function resetConversation(id){
+    previewState[id] = { keys: [], active: null };
+    document.getElementById(id + '-ptabs').innerHTML = '';
+    document.getElementById(id + '-pviews').innerHTML = '';
+    document.getElementById(id + '-preview').style.display = 'none';
+    pdfExpand(id);
+    if(id === 'opt1'){
+      opt1BackToGrid();
+      opt1Show('module');
+      document.getElementById('opt1-chat-input').value = '';
+      document.getElementById('opt1-revise-input').value = '';
+    } else {
+      opt2CloseConfig();
+      document.getElementById('opt2-input').value = '';
+      document.getElementById('opt2-placeholder').textContent = '이 영역으로 무엇이든 요청해보세요';
+      document.getElementById('opt2-revise-hint').classList.remove('show');
+    }
+  }
+
+  /* ---------- Onboarding (welcome tour) ---------- */
+  let onbAutoChain = true; // 최초 진입 시 안1 → 안2 순서로 자동 노출되는 흐름인지 여부
+  function showOnboarding(id){
+    document.getElementById('onb-' + id).classList.add('show');
+  }
+  function closeOnboarding(id){
+    document.getElementById('onb-' + id).classList.remove('show');
+    if(onbAutoChain && id === 'opt1'){
+      setTimeout(function(){ showOnboarding('opt2'); }, 250);
+    } else if(id === 'opt2'){
+      onbAutoChain = false; // 자동 소개 흐름 종료 — 이후엔 "?" 버튼으로만 재호출
+    }
+  }
+  document.querySelectorAll('.onb-overlay').forEach(function(overlay){
+    overlay.addEventListener('click', function(e){
+      if(e.target === overlay){
+        const id = overlay.id.replace('onb-', '');
+        closeOnboarding(id);
+      }
+    });
+  });
+  window.addEventListener('DOMContentLoaded', function(){
+    setTimeout(function(){ showOnboarding('opt1'); }, 500);
+  });
+
+  /* ---------- Entry flow: 교과서 → 단원 선택 ---------- */
+  const BOOKS = {
+    elem: {
+      '영어': [
+        {id:'e-el-1', title:'초등 영어 3학년', pub:'YBM · 최희경', color:'#4B4FE0'},
+        {id:'e-el-2', title:'초등 영어 4학년', pub:'YBM · 최희경', color:'#4B4FE0'},
+        {id:'e-el-3', title:'초등 영어 5학년', pub:'YBM · 최희경', color:'#4B4FE0'},
+        {id:'e-el-4', title:'초등 영어 6학년', pub:'YBM · 최희경', color:'#4B4FE0'},
+        {id:'e-el-5', title:'초등 영어 3학년', pub:'YBM · 김혜리', color:'#3B6FD4'},
+        {id:'e-el-6', title:'초등 영어 4학년', pub:'YBM · 김혜리', color:'#3B6FD4'},
+        {id:'e-el-7', title:'초등 영어 5학년', pub:'YBM · 김혜리', color:'#3B6FD4'},
+        {id:'e-el-8', title:'초등 영어 6학년', pub:'YBM · 김혜리', color:'#3B6FD4'}
+      ],
+      '수학': [
+        {id:'m-el-1', title:'초등 수학 3-1', pub:'YBM · 류희찬', color:'#2E9E4F'},
+        {id:'m-el-2', title:'초등 수학 3-2', pub:'YBM · 류희찬', color:'#2E9E4F'},
+        {id:'m-el-3', title:'초등 수학 4-1', pub:'YBM · 류희찬', color:'#2E9E4F'},
+        {id:'m-el-4', title:'초등 수학 4-2', pub:'YBM · 류희찬', color:'#2E9E4F'},
+        {id:'m-el-5', title:'초등 수학 5-1', pub:'YBM · 류희찬', color:'#159C8B'},
+        {id:'m-el-6', title:'초등 수학 5-2', pub:'YBM · 류희찬', color:'#159C8B'},
+        {id:'m-el-7', title:'초등 수학 6-1', pub:'YBM · 류희찬', color:'#159C8B'},
+        {id:'m-el-8', title:'초등 수학 6-2', pub:'YBM · 류희찬', color:'#159C8B'}
+      ]
+    },
+    'mid-eng': {
+      '영어': [
+        {id:'e-mid-1', title:'중학 영어 1', pub:'YBM · 박준언', color:'#4B4FE0'},
+        {id:'e-mid-2', title:'중학 영어 2', pub:'YBM · 박준언', color:'#6A5ACD'},
+        {id:'e-mid-3', title:'중학 영어 3', pub:'YBM · 박준언', color:'#8B5FBF'}
+      ]
+    },
+    'mid-math': {
+      '수학': [
+        {id:'m-mid-1', title:'중학 수학 1', pub:'YBM · 류', color:'#2E9E4F'},
+        {id:'m-mid-2', title:'중학 수학 2', pub:'YBM · 류', color:'#159C8B'},
+        {id:'m-mid-3', title:'중학 수학 3', pub:'YBM · 류', color:'#2B7FD1'}
+      ]
+    }
+  };
+  const ACCT_LABEL = {
+    elem: '초등 교사 계정 — 영어·수학 교과서가 모두 보입니다.',
+    'mid-eng': '중·고 영어 교사 계정 — 담당 과목인 영어 교과서만 보입니다.',
+    'mid-math': '중·고 수학 교사 계정 — 담당 과목인 수학 교과서만 보입니다.'
+  };
+  let currentAcct = 'elem';
+
+  function renderBookScreen(){
+    document.getElementById('acctSubText').textContent = ACCT_LABEL[currentAcct];
+    const wrap = document.getElementById('bookSubjectWrap');
+    wrap.innerHTML = '';
+    const subjects = BOOKS[currentAcct];
+    Object.keys(subjects).forEach(function(subject){
+      const block = document.createElement('div');
+      block.className = 'subject-block';
+      const booksHtml = subjects[subject].map(function(b){
+        return '<div class="book-cover" onclick="openLessons(\'' + b.id + '\')">' +
+          '<div class="cover-img" style="background:linear-gradient(160deg,' + b.color + ',' + b.color + 'CC)">' + b.title + '</div>' +
+          '<p class="cover-pub">' + b.pub + '</p>' +
+        '</div>';
+      }).join('');
+      block.innerHTML = '<p class="subject-label">' + subject + ' 교과서</p><div class="book-grid">' + booksHtml + '</div>';
+      wrap.appendChild(block);
+    });
+  }
+
+  document.querySelectorAll('.acct-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('.acct-btn').forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      currentAcct = btn.dataset.acct;
+      backToBooks();
+      renderBookScreen();
+    });
+  });
+
+  function findBook(bookId){
+    const subjects = BOOKS[currentAcct];
+    for(const subject in subjects){
+      const found = subjects[subject].find(function(b){ return b.id === bookId; });
+      if(found) return found;
+    }
+    return null;
+  }
+
+  function openLessons(bookId){
+    const book = findBook(bookId);
+    if(!book) return;
+    document.getElementById('screenBook').style.display = 'none';
+    document.getElementById('screenLesson').style.display = 'block';
+    document.getElementById('lessonBookTitle').textContent = book.title + ' · 단원 선택';
+
+    const lessonCount = 8 + Math.floor(Math.random() * 6); // 8~13개
+    const grid = document.getElementById('lessonGrid');
+    grid.innerHTML = '';
+    for(let i = 1; i <= lessonCount; i++){
+      const startPage = 8 + (i - 1) * 14;
+      const endPage = startPage + 12;
+      const card = document.createElement('div');
+      card.className = 'lesson-card';
+      card.innerHTML =
+        '<p class="lesson-num">LESSON ' + i + '</p>' +
+        '<p class="lesson-name">' + book.title.replace(/^(초등|중학)\\s?/, '') + ' ' + i + '단원</p>' +
+        '<p class="lesson-page">p.' + startPage + '–' + endPage + '</p>';
+      card.addEventListener('click', function(){
+        selectLesson(book, i, startPage);
+      });
+      grid.appendChild(card);
+    }
+  }
+
+  function backToBooks(){
+    document.getElementById('screenLesson').style.display = 'none';
+    document.getElementById('screenBook').style.display = 'block';
+  }
+
+  function selectLesson(book, lessonNum, page){
+    const label = 'Lesson ' + lessonNum + ' · p.' + page;
+    document.querySelectorAll('.pdf-meta').forEach(function(el){ el.textContent = label; });
+    document.querySelectorAll('.rail-label').forEach(function(el){ el.textContent = label; });
+    const optionSection = document.querySelector('.option-section:nth-of-type(2)') || document.querySelectorAll('.option-section')[1];
+    if(optionSection) optionSection.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+
+  renderBookScreen();
+</script>
+</body>
+</html>
