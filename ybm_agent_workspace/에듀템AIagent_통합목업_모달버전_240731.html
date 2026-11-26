@@ -1,0 +1,1987 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YBM AGENT — 통합 클릭 목업</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+<style>
+  :root{
+    --bg: #F5F6FA;
+    --surface: #FFFFFF;
+    --surface-2: #F0F1F7;
+    --ink: #12141C;
+    --ink-soft: #565B6E;
+    --ink-faint: #8A8FA3;
+    --border: #E2E4EE;
+    --border-strong: #C9CCDC;
+    --accent: #4B4FE0;
+    --accent-soft: #ECEBFC;
+    --accent-ink: #3A3DBE;
+    --good: #16805C;
+    --warn: #B5560A;
+    --coral:#E0714A;
+    --amber:#BA7517; --amber-light:#FAEEDA;
+    --green:#2E9E5B; --green-dark:#237F48; --green-light:#EAF7EE;
+    --m-ppt:#D64550; --m-ppt-bg:#FCE7E9;
+    --m-flashcard:#6A5ACD; --m-flashcard-bg:#EDEBFB;
+    --m-speaking:#2B7FD1; --m-speaking-bg:#E4F0FB;
+    --m-writing:#8B5FBF; --m-writing-bg:#F3ECFB;
+    --m-listening:#159C8B; --m-listening-bg:#E3F6F3;
+    --m-reading:#2E9E4F; --m-reading-bg:#E8F6E9;
+    --m-quiz:#D97706; --m-quiz-bg:#FDEEDD;
+    --m-minigame:#3B6FD4; --m-minigame-bg:#EAF1FE;
+    --sans: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:var(--sans); line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  button, input, textarea{font-family:var(--sans);}
+  .hidden{display:none !important;}
+
+  /* ================= APP HEADER ================= */
+  .app-header{
+    position:sticky; top:0; z-index:100; background:var(--surface); border-bottom:1px solid var(--border);
+    display:flex; align-items:center; justify-content:space-between; padding:10px 20px; gap:16px;
+  }
+  .app-header-left{display:flex; align-items:center; gap:14px;}
+  .hamburger{
+    width:34px; height:34px; border-radius:8px; border:1px solid var(--border); background:var(--surface);
+    display:flex; align-items:center; justify-content:center; font-size:15px; color:var(--ink-soft); cursor:pointer;
+  }
+  .app-logo{display:flex; align-items:center; gap:7px; font-weight:800; font-size:17px; color:var(--ink); cursor:pointer; background:none; border:none; padding:0;}
+  .app-logo .logo-badge{
+    width:28px; height:28px; border-radius:8px; background:var(--accent); color:#fff; display:flex; align-items:center;
+    justify-content:center; font-size:14px;
+  }
+  .app-header-right{display:flex; align-items:center; gap:8px;}
+  .hbtn{
+    display:inline-flex; align-items:center; gap:6px; font-size:13.5px; font-weight:600; padding:8px 13px;
+    border-radius:9px; border:1px solid var(--border); background:var(--surface); color:var(--ink-soft); cursor:pointer;
+    white-space:nowrap;
+  }
+  .hbtn:hover{border-color:var(--border-strong); color:var(--ink);}
+  .hbtn-cta{
+    background:var(--accent); border-color:var(--accent); color:#fff; font-weight:700;
+  }
+  .hbtn-cta:hover{background:var(--accent-ink); border-color:var(--accent-ink); color:#fff;}
+
+  .app-main{max-width:1180px; margin:0 auto; padding:28px 24px 90px;}
+  .screen{display:none;}
+  .screen.active{display:block;}
+
+  /* ================= DEV DEMO CONTROLS ================= */
+  .dev-bar{
+    display:flex; align-items:center; gap:12px; background:var(--surface-2); border:1px dashed var(--border-strong);
+    border-radius:10px; padding:9px 14px; margin-bottom:18px; flex-wrap:wrap;
+  }
+  .dev-label{font-size:11.5px; color:var(--ink-faint); font-weight:600;}
+  .dev-btns{display:flex; gap:6px; flex-wrap:wrap;}
+  .dev-btn{
+    font-size:12.5px; font-weight:600; padding:6px 11px; border-radius:20px; border:1px solid var(--border);
+    background:var(--surface); color:var(--ink-soft); cursor:pointer;
+  }
+  .dev-btn.active{background:var(--accent); color:#fff; border-color:var(--accent);}
+  .dev-sep{color:var(--border-strong); font-size:12px;}
+  .dev-link{font-size:12px; font-weight:700; background:none; border:none; cursor:pointer; padding:0; color:var(--accent-ink);}
+  .dev-link:hover{text-decoration:underline;}
+  .dev-link.warn{color:var(--warn);}
+
+  /* ================= STEP INDICATOR ================= */
+  .step-indicator{display:flex; align-items:center; justify-content:center; gap:0; margin:4px 0 20px; padding:16px 10px; background:var(--surface); border:1px solid var(--border); border-radius:14px;}
+  .step-item{display:flex; align-items:center; gap:9px; padding:0 18px;}
+  .step-circle{
+    width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-size:12.5px; font-weight:800; flex-shrink:0; background:var(--surface-2); color:var(--ink-faint);
+    border:2px solid var(--border);
+  }
+  .step-label{font-size:13px; font-weight:700; color:var(--ink-faint); white-space:nowrap;}
+  .step-status{font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:20px; background:var(--surface-2); color:var(--ink-faint); margin-left:4px;}
+  .step-item.active .step-circle{background:var(--accent); border-color:var(--accent); color:#fff;}
+  .step-item.active .step-label{color:var(--ink);}
+  .step-item.active .step-status{background:var(--accent-soft); color:var(--accent-ink);}
+  .step-item.done .step-circle{background:var(--green); border-color:var(--green); color:#fff;}
+  .step-item.done .step-label{color:var(--ink);}
+  .step-item.done .step-status{background:var(--green-light); color:var(--green-dark);}
+  .step-line{width:44px; height:2px; background:var(--border); flex-shrink:0;}
+  .step-item.done + .step-line{background:var(--green);}
+
+  /* ================= SCREEN A/B: 교과서 · 단원 ================= */
+  .flow-screen{background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:24px;}
+  .flow-screen-head{display:flex; align-items:center; gap:12px; margin-bottom:20px;}
+  .flow-title{font-size:19px; font-weight:800; margin:0;}
+  .flow-sub{font-size:13.5px; color:var(--ink-soft); margin:2px 0 0;}
+
+  /* ---------- 내부 검토용 안내 게이트 화면 ---------- */
+  .gate-wrap{max-width:760px; margin:24px auto 0;}
+  .gate-banner{
+    background:var(--accent-soft); border:1px solid var(--border-strong); border-radius:14px;
+    padding:20px 24px; margin-bottom:24px;
+  }
+  .gate-banner .gate-eyebrow{
+    font-size:12px; font-weight:800; color:var(--accent-ink); letter-spacing:.03em; margin:0 0 8px;
+    text-transform:uppercase;
+  }
+  .gate-banner h1{font-size:20px; font-weight:800; margin:0 0 10px; color:var(--ink);}
+  .gate-banner p{font-size:13.5px; color:var(--ink-soft); line-height:1.7; margin:0;}
+  .gate-cards{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+  .gate-card{
+    background:var(--surface); border:1.5px solid var(--border); border-radius:14px; padding:22px;
+    cursor:pointer; transition:border-color .12s ease, transform .12s ease; text-align:left;
+  }
+  .gate-card:hover{border-color:var(--accent); transform:translateY(-2px);}
+  .gate-card .gate-tag{
+    display:inline-block; font-size:11.5px; font-weight:700; padding:4px 10px; border-radius:20px;
+    background:var(--surface-2); color:var(--ink-soft); margin-bottom:12px;
+  }
+  .gate-card.a .gate-tag{background:var(--accent-soft); color:var(--accent-ink);}
+  .gate-card.b .gate-tag{background:var(--green-light); color:var(--green-dark);}
+  .gate-card h2{font-size:16.5px; font-weight:800; margin:0 0 8px; color:var(--ink);}
+  .gate-card ul{margin:0 0 16px; padding-left:18px;}
+  .gate-card li{font-size:13px; color:var(--ink-soft); line-height:1.7;}
+  .gate-card .gate-btn{
+    width:100%; border:none; border-radius:9px; padding:11px 0; font-size:13.5px; font-weight:700;
+    color:#fff; cursor:pointer;
+  }
+  .gate-card.a .gate-btn{background:var(--accent);}
+  .gate-card.b .gate-btn{background:var(--green);}
+  .gate-foot{font-size:12px; color:var(--ink-faint); text-align:center; margin-top:18px;}
+  .gate-back-link{
+    display:inline-flex; align-items:center; gap:4px; font-size:12.5px; font-weight:700;
+    color:var(--accent-ink); background:none; border:none; cursor:pointer; padding:0;
+  }
+  .gate-back-link:hover{text-decoration:underline;}
+  .flow-back{
+    border:none; background:var(--surface-2); border-radius:8px; padding:7px 13px; font-size:12.5px;
+    font-weight:600; color:var(--ink-soft); cursor:pointer;
+  }
+  .flow-back:hover{background:var(--border);}
+
+  .subject-block{margin-bottom:26px;}
+  .subject-block:last-child{margin-bottom:0;}
+  .subject-label{
+    font-size:13px; font-weight:700; color:var(--accent-ink); margin:0 0 12px;
+  }
+  .book-grid{display:grid; grid-template-columns:repeat(4, 1fr); gap:18px;}
+  .book-cover{cursor:pointer; transition:transform .12s ease;}
+  .book-cover:hover{transform:translateY(-3px);}
+  .book-cover .cover-img{
+    width:100%; aspect-ratio:3/4; border-radius:10px; display:flex; flex-direction:column; justify-content:flex-end;
+    padding:14px 12px; color:#fff; font-weight:800; font-size:14px; line-height:1.35; box-shadow:0 3px 12px rgba(0,0,0,.14);
+  }
+  .book-cover .cover-pub{font-size:11.5px; font-weight:600; color:var(--ink-faint); margin:8px 2px 0; text-align:center;}
+
+  .lesson-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(165px,1fr)); gap:12px;}
+  .lesson-card{
+    border:1px solid var(--border); border-radius:10px; padding:14px; cursor:pointer; background:var(--surface-2);
+    transition:border-color .12s ease, background .12s ease;
+  }
+  .lesson-card:hover{border-color:var(--accent); background:var(--accent-soft);}
+  .lesson-num{font-size:11px; font-weight:700; color:var(--accent-ink); margin:0 0 5px; letter-spacing:.02em;}
+  .lesson-name{font-size:14px; font-weight:700; color:var(--ink); margin:0 0 3px;}
+  .lesson-page{font-size:11.5px; color:var(--ink-faint); margin:0;}
+
+  /* ================= SCREEN C: 작업공간 (안1) ================= */
+  .ws-breadcrumb{display:flex; align-items:center; gap:12px; margin-bottom:16px;}
+  .ws-crumb-title{font-size:15.5px; font-weight:800; margin:0;}
+  .ws-crumb-sub{font-size:12.5px; color:var(--ink-faint); margin:1px 0 0;}
+
+  .proto{
+    background:var(--surface); border:1px solid var(--border); border-radius:18px;
+    padding:20px; display:flex; gap:16px; align-items:stretch;
+  }
+  .pdf-pane{flex:1.4; min-width:260px; transition:flex .25s ease, min-width .25s ease;}
+  .pdf-pane .pdf-body-inner{height:100%;}
+  .pdf-pane.collapsed{flex:0 0 56px; min-width:56px; max-width:56px;}
+  .pdf-pane.collapsed .pdf-body-inner{display:none;}
+  .pdf-pane .pdf-meta{
+    background:var(--surface-2); border-radius:10px; padding:10px 12px; font-size:15px;
+    color:var(--ink-soft); margin-bottom:8px;
+  }
+  .pdf-pane .pdf-body{
+    position:relative; background:var(--surface-2); border-radius:12px; height:520px; padding:16px;
+    border:1px solid var(--border); cursor:crosshair; user-select:none;
+  }
+  .pdf-pane .pdf-body .label{font-size:14.5px; color:var(--ink-faint); margin-bottom:10px;}
+  .pdf-pane .pdf-body .label small{display:block; font-size:12px; margin-top:4px; color:var(--ink-faint);}
+  .pdf-pane .selection-box{
+    position:absolute; left:16px; top:190px; width:210px; height:96px;
+    border:2px solid var(--accent); border-radius:8px; background:var(--accent-soft); pointer-events:none;
+  }
+  .pdf-rail{
+    display:none; flex-direction:column; align-items:center; justify-content:flex-start; gap:14px;
+    height:100%; min-height:520px; background:var(--surface-2); border:1px solid var(--border);
+    border-radius:12px; padding:16px 0; cursor:pointer;
+  }
+  .pdf-pane.collapsed .pdf-rail{display:flex;}
+  .pdf-rail .rail-icon{font-size:18px;}
+  .pdf-rail .rail-label{writing-mode:vertical-rl; font-size:12.5px; font-weight:600; color:var(--ink-soft); letter-spacing:0.02em;}
+  .pdf-rail .rail-expand{margin-top:auto; font-size:16px; color:var(--accent-ink); font-weight:700;}
+
+  .side-pane{flex:1; min-width:270px; display:flex; flex-direction:column; gap:10px;}
+  .selection-summary{
+    background:var(--accent-soft); border:1px solid #D6D5F7; border-radius:12px; padding:10px 12px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .selection-thumb{
+    flex-shrink:0; width:44px; height:44px; border-radius:8px; background:var(--surface);
+    border:2px solid var(--accent); padding:7px 8px; display:flex; flex-direction:column;
+    justify-content:center; gap:3px;
+  }
+  .selection-thumb span{display:block; height:3.5px; border-radius:2px; background:var(--accent-soft);}
+  .selection-thumb span:nth-child(2){width:75%;}
+  .selection-thumb span:nth-child(3){width:90%;}
+  .selection-summary .k{font-size:13.5px; color:var(--accent-ink); font-weight:600; margin:0 0 3px;}
+  .selection-summary .v{font-size:15.5px; color:var(--ink); margin:0;}
+
+  .panel-toolbar{display:flex; justify-content:flex-end; gap:6px; margin-bottom:10px;}
+  .toolbar-btn{
+    display:inline-flex; align-items:center; gap:4px; font-size:12.5px; font-weight:600;
+    padding:6px 10px; border-radius:20px; border:1px solid var(--border); background:var(--surface);
+    color:var(--ink-soft); cursor:pointer;
+  }
+  .toolbar-btn:hover{border-color:var(--border-strong);}
+
+  .panel{
+    background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:14px;
+    flex:1; min-height:0; display:flex; flex-direction:column;
+  }
+  .preview-pane{flex:1.2; min-width:270px; display:none; flex-direction:column;}
+  .preview-pane .panel{gap:8px;}
+
+  .tabs-lg{display:flex; gap:4px; margin-bottom:14px; background:var(--surface); border-radius:12px; padding:4px; border:1px solid var(--border-strong);}
+  .tab-btn-lg{
+    flex:1; display:flex; flex-direction:column; align-items:center; gap:2px; padding:10px 6px;
+    border-radius:9px; border:none; background:transparent; cursor:pointer; font-family:var(--sans);
+    transition:all .15s ease;
+  }
+  .tab-btn-lg .tb-icon{font-size:19px;}
+  .tab-btn-lg .tb-label{font-size:15px; font-weight:800; color:var(--ink-soft);}
+  .tab-btn-lg .tb-desc{font-size:11px; color:var(--ink-faint); font-weight:500;}
+  .tab-btn-lg.active{background:var(--accent); box-shadow:0 3px 10px rgba(75,79,224,0.25);}
+  .tab-btn-lg.active .tb-label{color:#fff;}
+  .tab-btn-lg.active .tb-desc{color:#DEDDFB;}
+
+  .tabs{display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap;}
+  .tab-btn{
+    font-size:14px; font-weight:600; padding:7px 13px; border-radius:9px;
+    border:1px solid var(--border); background:var(--surface); color:var(--ink-faint);
+    cursor:pointer; display:flex; align-items:center; gap:6px; transition:all .15s ease;
+  }
+  .tab-btn.active{background:var(--accent-soft); border-color:#C9C8F5; color:var(--accent-ink);}
+  .tab-panel{display:none; flex:1; min-height:0;}
+  .tab-panel.active{display:flex; flex-direction:column;}
+  .pviews-wrap{flex:1; min-height:0; display:flex; flex-direction:column;}
+
+  .module-grid-wrap{flex:1; min-height:0; overflow-y:auto; padding-right:2px;}
+  .module-cat{font-size:12.5px; font-weight:700; color:var(--ink-faint); text-transform:uppercase; letter-spacing:0.04em; margin:14px 0 8px;}
+  .module-cat:first-child{margin-top:0;}
+  .module-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+  .module-card{
+    background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:10px;
+    cursor:pointer; transition:border-color .15s ease, box-shadow .15s ease, transform .1s ease;
+  }
+  .module-card:hover{border-color:var(--accent); box-shadow:0 3px 10px rgba(75,79,224,0.10); transform:translateY(-1px);}
+  .module-card .m-icon{width:30px; height:30px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:15px; margin-bottom:7px;}
+  .module-card .m-title{font-size:13.5px; font-weight:700; color:var(--ink); margin:0 0 3px;}
+  .module-card .m-sub{font-size:11.5px; color:var(--ink-soft); margin:0; line-height:1.4;}
+
+  .more-btn{
+    width:100%; font-size:14.5px; padding:8px; border-radius:9px; border:1px solid var(--border);
+    background:var(--surface); color:var(--ink-soft); cursor:pointer; margin-top:10px;
+  }
+  .hint-text{font-size:13.5px; color:var(--ink-faint); text-align:center; margin:10px 0 0;}
+
+  textarea.chat-input{
+    width:100%; flex:1; min-height:96px; font-size:15px;
+    border:1px solid var(--border); border-radius:9px; padding:10px; resize:none;
+    background:var(--surface); color:var(--ink);
+  }
+  textarea.chat-input:focus{outline:none; border-color:var(--accent);}
+  .send-btn{
+    width:100%; margin-top:8px; font-size:15px; font-weight:700; padding:9px; border-radius:9px;
+    border:none; background:var(--accent); color:#fff; cursor:pointer;
+  }
+
+  .result-card{
+    align-self:flex-start; max-width:100%; width:100%; background:var(--surface); border:1px solid var(--border-strong);
+    border-radius:12px; padding:12px 14px;
+  }
+  .result-card .rc-head-row{display:flex; align-items:flex-start; justify-content:space-between; gap:8px;}
+  .result-card .rc-title{font-size:15.5px; font-weight:700; margin:0 0 4px;}
+  .result-card .rc-sub{font-size:13.5px; color:var(--ink-soft); margin:0;}
+  .expand-btn{
+    flex-shrink:0; border:1px solid var(--border); background:var(--surface-2); color:var(--ink-soft);
+    font-size:12px; font-weight:700; padding:5px 10px; border-radius:7px; cursor:pointer; white-space:nowrap;
+  }
+  .expand-btn:hover{background:var(--border);}
+  .expand-overlay{
+    display:none; position:fixed; inset:0; background:rgba(18,20,28,.6); z-index:300;
+    align-items:center; justify-content:center; padding:24px;
+  }
+  .expand-overlay.show{display:flex;}
+  .expand-modal{
+    background:var(--surface); border-radius:16px; width:760px; max-width:100%; max-height:85vh;
+    display:flex; flex-direction:column; padding:26px 28px; position:relative; box-shadow:0 20px 50px rgba(0,0,0,.25);
+  }
+  .expand-modal .onb-close-x{position:absolute; top:16px; right:18px;}
+  .expand-title{font-size:18px; font-weight:800; margin:0 0 4px; padding-right:30px;}
+  .expand-sub{font-size:13px; color:var(--ink-faint); margin:0 0 18px;}
+  .expand-content{
+    flex:1; min-height:320px; background:var(--surface-2); border-radius:10px; padding:40px 20px;
+    display:flex; align-items:center; justify-content:center; text-align:center; color:var(--ink-faint); font-size:13.5px;
+    overflow:auto;
+  }
+  .save-btn{
+    margin-top:10px; width:100%; font-size:13.5px; font-weight:700; padding:8px 10px; border-radius:8px;
+    border:1px solid var(--accent); background:var(--surface); color:var(--accent-ink); cursor:pointer;
+    transition:background .15s ease;
+  }
+  .save-btn:hover{background:var(--accent-soft);}
+  .save-btn.saved{background:var(--good); border-color:var(--good); color:#fff; cursor:default;}
+
+  .config-card{
+    background:var(--surface); border:1px solid var(--border-strong); border-radius:12px;
+    padding:14px; margin-bottom:10px;
+  }
+  .quiz-config-wrap{flex:1; min-height:0; overflow-y:auto; display:flex; flex-direction:column; margin-bottom:0;}
+  .quiz-config-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;}
+  .quiz-config-badge{
+    display:inline-flex; align-items:center; gap:6px; font-size:13.5px; font-weight:700;
+    background:var(--accent-soft); color:var(--accent-ink); padding:6px 12px; border-radius:20px;
+  }
+  .quiz-config-close{
+    width:26px; height:26px; border-radius:50%; border:1px solid var(--border); background:var(--surface);
+    color:var(--ink-faint); cursor:pointer; font-size:13px; display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+  }
+  .field-label{font-size:13.5px; color:var(--ink-faint); margin:0 0 5px;}
+  .seg-row{display:flex; gap:4px; margin-bottom:10px;}
+  .seg-btn{
+    flex:1; font-size:14px; text-align:center; padding:6px; border-radius:6px;
+    border:1px solid var(--border); background:var(--surface); cursor:pointer; color:var(--ink-soft);
+  }
+  .seg-btn.active{background:var(--accent); color:#fff; border-color:var(--accent); font-weight:600;}
+  .num-row{display:flex; justify-content:space-between; align-items:center; font-size:14.5px; margin-bottom:6px; color:var(--ink);}
+  .num-row input{width:44px; font-size:14px; padding:4px 6px; text-align:center; border:1px solid var(--border); border-radius:6px;}
+  .num-row .unit{font-size:12.5px; color:var(--ink-faint); margin-left:6px;}
+  .sum-row{display:flex; justify-content:flex-end; font-size:13.5px; color:var(--accent-ink); font-weight:700; margin:2px 0 12px;}
+  .req-textarea{
+    width:100%; min-height:56px; font-size:13.5px; border:1px solid var(--border);
+    border-radius:8px; padding:8px 10px; resize:none; background:var(--surface); color:var(--ink); margin-top:2px;
+  }
+  .req-textarea:focus{outline:none; border-color:var(--accent);}
+  .gen-btn-gradient{
+    width:100%; font-size:15px; padding:10px; font-weight:700; border:none; border-radius:9px;
+    background:linear-gradient(90deg, var(--accent), #16A38A); color:#fff; cursor:pointer; margin-top:10px;
+    display:flex; align-items:center; justify-content:center; gap:6px;
+  }
+
+  .revise-box{margin-top:10px; padding-top:10px; border-top:1px dashed var(--border-strong);}
+  .revise-label{font-size:12.5px; color:var(--ink-soft); font-weight:700; margin:0 0 6px;}
+  .revise-row{display:flex; gap:6px;}
+  .revise-row input{
+    flex:1; font-size:14px; padding:8px 10px; border:1px solid var(--border); border-radius:8px;
+    background:var(--surface); color:var(--ink);
+  }
+  .revise-row input:focus{outline:none; border-color:var(--accent);}
+  .revise-row button{
+    flex-shrink:0; width:36px; border-radius:8px; border:none; background:var(--accent); color:#fff;
+    cursor:pointer; font-weight:700;
+  }
+
+  /* ================= ONBOARDING MODAL ================= */
+  .onb-overlay{
+    display:none; position:fixed; inset:0; background:rgba(18,20,28,.55); z-index:300;
+    align-items:center; justify-content:center; padding:20px;
+  }
+  .onb-overlay.show{display:flex;}
+  .onb-modal{
+    position:relative; background:var(--surface); border-radius:18px; width:400px; max-width:100%; padding:26px 24px 22px;
+    box-shadow:0 20px 50px rgba(0,0,0,.25);
+  }
+  .onb-close-x{
+    position:absolute; top:14px; right:14px; width:28px; height:28px; border-radius:50%; border:none;
+    background:var(--surface-2); color:var(--ink-faint); font-size:14px; cursor:pointer; z-index:2;
+  }
+  .onb-close-x:hover{background:var(--border);}
+  .onb-eyebrow{font-size:12.5px; letter-spacing:.05em; color:var(--accent-ink); text-transform:uppercase; font-weight:700; margin:0 0 8px;}
+  .onb-title{font-size:19px; font-weight:800; margin:0 0 18px; letter-spacing:-.01em;}
+  .onb-steps{display:flex; flex-direction:column; gap:16px; margin-bottom:20px;}
+  .onb-step{display:flex; flex-direction:column; gap:9px;}
+
+  /* --- 실제 UI 컴포넌트를 그대로 축소 재현한 미니 프리뷰 (실사진 대신 라이브 디자인 토큰 사용) --- */
+  .onb-visual{
+    width:100%; height:108px; border-radius:10px; position:relative; overflow:hidden;
+    background:var(--surface-2); border:1px solid var(--border); box-shadow:0 1px 2px rgba(0,0,0,.04);
+  }
+  .onb-shot-bar{position:absolute; top:0; left:0; right:0; height:16px; background:var(--surface); border-bottom:1px solid var(--border); display:flex; align-items:center; gap:3px; padding:0 8px;}
+  .onb-shot-bar span{width:5px; height:5px; border-radius:50%; background:var(--border-strong);}
+  .onb-shot-body{position:absolute; top:16px; left:0; right:0; bottom:0;}
+
+  /* Step 1: PDF 영역 드래그 선택 */
+  .shot-pdf{position:absolute; inset:8px; background:var(--surface); border-radius:6px; border:1px solid var(--border); padding:9px;}
+  .shot-pdf-line{height:5px; border-radius:3px; background:var(--border-strong); margin-bottom:6px;}
+  .shot-pdf-line:nth-child(1){width:70%;}
+  .shot-pdf-line:nth-child(2){width:92%;}
+  .shot-pdf-line:nth-child(3){width:55%;}
+  .shot-select-box{
+    position:absolute; left:16px; top:56px; width:96px; height:30px; border:2px solid var(--accent);
+    border-radius:5px; background:var(--accent-soft);
+  }
+  .shot-select-box::after{
+    content:'⤡'; position:absolute; right:-6px; bottom:-8px; font-size:11px; color:var(--accent-ink);
+  }
+
+  /* Step 2: 모듈 / 채팅 탭 + 모듈 카드 */
+  .shot-tabs{position:absolute; top:8px; left:8px; right:8px; display:flex; gap:4px; background:var(--surface); border:1px solid var(--border-strong); border-radius:7px; padding:3px;}
+  .shot-tab{flex:1; text-align:center; font-size:9.5px; font-weight:700; border-radius:5px; padding:5px 0; color:var(--ink-soft);}
+  .shot-tab.active{background:var(--accent); color:#fff;}
+  .shot-modgrid{position:absolute; top:34px; left:8px; right:8px; bottom:8px; display:grid; grid-template-columns:1fr 1fr; gap:5px;}
+  .shot-mod{border-radius:6px; background:var(--surface); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:15px;}
+
+  /* Step 3: 결과 카드 + 저장 버튼 */
+  .shot-result{position:absolute; inset:10px; background:var(--surface); border:1px solid var(--border-strong); border-radius:8px; padding:10px;}
+  .shot-result-title{font-size:11px; font-weight:700; color:var(--ink); margin:0 0 4px;}
+  .shot-result-line{height:5px; border-radius:3px; background:var(--border-strong); margin-bottom:5px;}
+  .shot-result-line:nth-child(2){width:80%;}
+  .shot-result-line:nth-child(3){width:60%;}
+  .shot-save{margin-top:6px; background:var(--good); color:#fff; font-size:9.5px; font-weight:700; text-align:center; border-radius:5px; padding:6px 0;}
+
+  .onb-step-body{padding:0 1px;}
+  .onb-num-row{display:flex; align-items:center; gap:7px; margin-bottom:3px;}
+  .onb-num{
+    width:19px; height:19px; border-radius:50%; background:var(--accent); color:#fff;
+    display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; flex-shrink:0;
+  }
+  .onb-step-title{font-size:14px; font-weight:700; color:var(--ink); margin:0;}
+  .onb-step-desc{font-size:12.5px; color:var(--ink-soft); margin:0; line-height:1.5;}
+  .onb-foot{display:flex; align-items:center; justify-content:space-between; gap:12px;}
+  .onb-remember{display:flex; align-items:center; gap:6px; font-size:12.5px; color:var(--ink-soft); cursor:pointer; user-select:none;}
+  .onb-remember input{width:15px; height:15px; accent-color:var(--accent); cursor:pointer;}
+  .onb-close{
+    border:none; background:var(--accent); color:#fff; border-radius:10px; padding:11px 22px;
+    font-size:14.5px; font-weight:700; cursor:pointer;
+  }
+  .onb-close:hover{background:var(--accent-ink);}
+
+  /* ================= SCREEN D: 내 작업실 ================= */
+  .myroom-frame{background:var(--surface); border:1px solid var(--border); border-radius:16px; overflow:hidden;}
+  .myroom-body{display:flex; min-height:560px;}
+  .col-list{width:360px; border-right:1px solid var(--border); display:flex; flex-direction:column;}
+  .col-list-head{padding:18px 18px 12px;}
+  .col-list-head .title{font-size:16px; font-weight:700; margin:0 0 12px;}
+  .seg{display:flex; gap:6px; background:var(--surface-2); padding:3px; border-radius:8px;}
+  .seg button{
+    flex:1; border:none; background:none; padding:7px 0; font-size:12.5px; font-weight:600;
+    color:var(--ink-soft); border-radius:6px; cursor:pointer; white-space:nowrap;
+  }
+  .seg button.active{background:var(--accent); color:#fff;}
+  .search-row{display:flex; gap:8px; margin-top:10px;}
+  .search-box{flex:1; position:relative;}
+  .search-box input{
+    width:100%; border:1px solid var(--border); border-radius:8px; padding:8px 10px 8px 30px; font-size:12.5px;
+  }
+  .search-box input:focus{outline:none; border-color:var(--accent);}
+  .search-box .search-ic{position:absolute; left:9px; top:50%; transform:translateY(-50%); font-size:12px; color:var(--ink-faint); pointer-events:none;}
+  .filter-wrap{position:relative;}
+  .filter-btn{
+    border:1px solid var(--border); background:var(--surface); border-radius:8px; padding:8px 10px; font-size:12.5px;
+    font-weight:600; color:var(--ink-soft); cursor:pointer; white-space:nowrap; display:flex; align-items:center; gap:4px;
+  }
+  .filter-btn:hover{background:var(--surface-2);}
+  .filter-dropdown{
+    position:absolute; top:calc(100% + 6px); right:0; background:var(--surface); border:1px solid var(--border); border-radius:10px;
+    box-shadow:0 6px 20px rgba(0,0,0,.1); width:170px; padding:6px; z-index:30; display:none;
+  }
+  .filter-dropdown.open{display:block;}
+  .filter-dropdown .fd-group{font-size:11px; font-weight:700; color:var(--ink-faint); padding:8px 10px 4px;}
+  .filter-dropdown .fd-item{padding:8px 10px; font-size:12.5px; border-radius:6px; cursor:pointer; color:var(--ink);}
+  .filter-dropdown .fd-item:hover{background:var(--surface-2);}
+  .filter-dropdown .fd-item.active{background:var(--accent-soft); color:var(--accent-ink); font-weight:700;}
+
+  .item-list{overflow-y:auto; flex:1;}
+  .item-row{display:flex; align-items:center; gap:10px; padding:11px 18px; border-bottom:1px solid var(--border); cursor:pointer;}
+  .item-row:hover{background:var(--surface-2);}
+  .item-row.selected{background:var(--accent-soft);}
+  .type-tag{padding:4px 9px; border-radius:6px; font-size:11px; font-weight:700; flex-shrink:0; white-space:nowrap;}
+  .ic-ppt{background:var(--m-ppt-bg); color:var(--m-ppt);}
+  .ic-flashcard{background:var(--m-flashcard-bg); color:var(--m-flashcard);}
+  .ic-speaking{background:var(--m-speaking-bg); color:var(--m-speaking);}
+  .ic-writing{background:var(--m-writing-bg); color:var(--m-writing);}
+  .ic-listening{background:var(--m-listening-bg); color:var(--m-listening);}
+  .ic-reading{background:var(--m-reading-bg); color:var(--m-reading);}
+  .ic-quiz{background:var(--m-quiz-bg); color:var(--m-quiz);}
+  .ic-minigame{background:var(--m-minigame-bg); color:var(--m-minigame);}
+  .item-meta{flex:1; min-width:0;}
+  .item-meta p{margin:0;}
+  .item-title{font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .item-sub{font-size:11.5px; color:var(--ink-faint); margin-top:2px !important;}
+  .item-sub-row{display:flex; align-items:center; gap:6px; margin-top:2px; flex-wrap:wrap;}
+  .item-sub-row .item-sub{margin-top:0 !important;}
+  .star{font-size:17px; cursor:pointer; flex-shrink:0; color:var(--ink-faint);}
+  .star.on{color:var(--amber);}
+  .mini-badge{display:inline-flex; align-items:center; gap:3px; font-size:10px; font-weight:700; padding:2px 7px; border-radius:20px; white-space:nowrap;}
+  .mini-badge.teacher{background:var(--accent-soft); color:var(--accent-ink);}
+  .row-actions{display:flex; gap:2px; flex-shrink:0; opacity:0; pointer-events:none; transition:opacity .12s;}
+  .item-row:hover .row-actions{opacity:1; pointer-events:auto;}
+  .action-icon-btn{width:26px; height:26px; border-radius:6px; border:none; background:transparent; display:flex; align-items:center; justify-content:center; font-size:13px; cursor:pointer;}
+  .action-icon-btn.edit{color:var(--accent-ink);}
+  .action-icon-btn.delete{color:var(--coral);}
+  .action-icon-btn:hover{background:var(--surface-2);}
+
+  .empty-state{padding:40px 20px; text-align:center;}
+  .empty-state p{font-size:12.5px; color:var(--ink-faint); margin:8px 0 0; line-height:1.6;}
+  .empty-state .es-icon{font-size:24px;}
+
+  .col-preview{flex:1; padding:24px; display:flex; flex-direction:column;}
+  .preview-header{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:16px; padding-bottom:14px; border-bottom:1px solid var(--border);}
+  .preview-header-left{display:flex; align-items:center; gap:8px; min-width:0;}
+  .preview-header-left .name{font-size:15px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .preview-header-actions{display:flex; gap:6px; flex-shrink:0;}
+  .btn-mini{border:1px solid var(--border); background:var(--surface); padding:7px 13px; border-radius:8px; font-size:12.5px; font-weight:600; cursor:pointer; color:var(--ink); white-space:nowrap;}
+  .btn-mini:hover{background:var(--surface-2);}
+  .btn-mini.primary{background:var(--accent); border-color:var(--accent); color:#fff;}
+  .btn-mini.primary:hover{background:var(--accent-ink);}
+  .btn-mini.shared{background:var(--accent-soft); border-color:var(--accent-soft); color:var(--accent-ink);}
+  .btn-icon-mini{width:32px; height:32px; border:1px solid var(--border); background:var(--surface); border-radius:8px; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0;}
+  .btn-icon-mini:hover{background:var(--surface-2);}
+  .preview-box{flex:1; background:var(--surface-2); border-radius:10px; display:flex; align-items:center; justify-content:center; padding:24px; text-align:center; min-height:260px;}
+  .preview-box.filled{align-items:flex-start; text-align:left; flex-direction:column; padding:22px;}
+  .empty-hint{color:var(--ink-faint); font-size:13px;}
+  .preview-type{font-size:12.5px; color:var(--ink-faint); margin:0;}
+  .note-2nd{font-size:11.5px; color:var(--ink-faint); margin-top:10px;}
+
+  /* ================= SHARE MODAL ================= */
+  .modal-share{position:relative; text-align:center; width:420px; max-width:100%; padding:36px 30px 30px; background:var(--surface); border-radius:16px;}
+  .modal-title-lg{font-size:19px; font-weight:800; margin:6px 0 10px;}
+  .modal-sub-lg{font-size:13px; color:var(--ink-soft); margin:0 0 24px; line-height:1.5;}
+  .qr-box-lg{width:200px; height:200px; margin:0 auto 22px; background:#fff; border:1px solid var(--border); border-radius:14px; display:flex; align-items:center; justify-content:center; padding:16px;}
+  .qr-box-lg .qr{width:100%; height:100%;}
+  .url-row{display:flex; gap:8px; margin-bottom:14px;}
+  .url-row input{flex:1; border:1px solid var(--border); border-radius:8px; padding:10px 12px; font-size:13px; color:var(--ink-soft); background:var(--surface-2);}
+  .btn-copy{background:var(--accent); color:#fff; border:none; border-radius:8px; padding:0 20px; font-size:13.5px; font-weight:700; cursor:pointer;}
+  .btn-copy:hover{background:var(--accent-ink);}
+  .warn-box{display:flex; gap:8px; background:var(--amber-light); border-radius:8px; padding:10px 12px; margin-bottom:6px; text-align:left;}
+  .warn-box p{font-size:12px; color:var(--amber); margin:0; line-height:1.5;}
+  .share-preview-link{font-size:12.5px; color:var(--accent-ink); font-weight:600; cursor:pointer; background:none; border:none; text-decoration:underline; margin-top:4px;}
+
+  /* ================= PAGE PICKER MODAL (단원 열기 → 페이지 선택) ================= */
+  .pp-overlay{display:none; position:fixed; inset:0; background:rgba(18,20,28,.6); z-index:250; align-items:center; justify-content:center; padding:20px;}
+  .pp-overlay.show{display:flex;}
+  .pp-modal{
+    position:relative; background:var(--surface); border-radius:18px; width:960px; max-width:100%; max-height:88vh;
+    display:flex; flex-direction:column; box-shadow:0 24px 60px rgba(0,0,0,.3); overflow:hidden;
+  }
+  .pp-header{display:flex; align-items:center; justify-content:space-between; padding:18px 24px; border-bottom:1px solid var(--border); flex-shrink:0;}
+  .pp-title{font-size:16.5px; font-weight:800; margin:0; display:flex; align-items:center; gap:8px;}
+  .pp-count{font-size:13px; color:var(--ink-faint); font-weight:600;}
+  .pp-toolbar{display:flex; align-items:center; gap:8px; padding:12px 24px; border-bottom:1px solid var(--border); flex-wrap:wrap; flex-shrink:0;}
+  .pp-tbtn{
+    display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:600; padding:6px 11px;
+    border:1px solid var(--border); border-radius:8px; background:var(--surface); cursor:pointer; color:var(--ink-soft);
+  }
+  .pp-tbtn:hover{border-color:var(--border-strong);}
+  .pp-tbtn.active{border-color:var(--accent); color:var(--accent-ink); background:var(--accent-soft);}
+  .pp-chip{font-size:12px; font-weight:600; background:var(--surface-2); padding:6px 12px; border-radius:20px; color:var(--ink-soft);}
+  .pp-hint{margin-left:auto; font-size:11.5px; color:var(--ink-faint);}
+  .pp-grid-wrap{padding:20px 24px; overflow-y:auto; flex:1; min-height:0;}
+  .pp-grid{display:grid; grid-template-columns:repeat(5, 1fr); gap:14px;}
+  .pp-page{position:relative; border:2px solid transparent; border-radius:10px; cursor:pointer; background:var(--surface-2); transition:border-color .12s ease, transform .1s ease;}
+  .pp-page:hover{transform:translateY(-2px);}
+  .pp-page.selected{border-color:var(--accent);}
+  .pp-page-thumb{
+    aspect-ratio:3/4; border-radius:8px; display:flex; flex-direction:column; justify-content:center; gap:5px;
+    padding:12px; overflow:hidden;
+  }
+  .pp-page-line{height:4px; border-radius:2px; background:rgba(255,255,255,.55);}
+  .pp-page-num{position:absolute; top:8px; left:8px; width:20px; height:20px; border-radius:50%; background:rgba(18,20,28,.62); color:#fff; font-size:10.5px; font-weight:700; display:flex; align-items:center; justify-content:center;}
+  .pp-page-check{
+    position:absolute; top:8px; right:8px; width:20px; height:20px; border-radius:50%; background:var(--surface);
+    border:1.5px solid var(--border-strong); display:flex; align-items:center; justify-content:center; font-size:11px; color:transparent;
+  }
+  .pp-page.selected .pp-page-check{background:var(--accent); border-color:var(--accent); color:#fff;}
+  .pp-footer{display:flex; justify-content:flex-end; gap:10px; padding:16px 24px; border-top:1px solid var(--border); flex-shrink:0;}
+  .pp-btn-cancel{border:1px solid var(--border); background:var(--surface); color:var(--ink-soft); font-size:14px; font-weight:600; padding:10px 20px; border-radius:9px; cursor:pointer;}
+  .pp-btn-cancel:hover{background:var(--surface-2);}
+  .pp-btn-load{border:none; background:var(--accent); color:#fff; font-size:14px; font-weight:700; padding:10px 22px; border-radius:9px; cursor:pointer; display:flex; align-items:center; gap:6px;}
+  .pp-btn-load:hover{background:var(--accent-ink);}
+  .pp-btn-load:disabled{background:var(--border-strong); cursor:not-allowed;}
+
+  /* ================= SCREEN F: 학생 입장 ================= */
+  .student-wrap{min-height:520px; display:flex; align-items:center; justify-content:center; background:linear-gradient(180deg,#FBFAFE,var(--bg)); padding:30px; border-radius:16px;}
+  .student-card{width:440px; max-width:100%; background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:38px 34px; text-align:center; box-shadow:0 4px 18px rgba(0,0,0,.05);}
+
+  /* ---------- 동료 선생님 미리보기 (정회원 게이팅) ---------- */
+  .tpv-wrap{max-width:640px; margin:20px auto 0;}
+  .tpv-banner{display:flex; align-items:center; justify-content:space-between; gap:14px; background:var(--amber-light); border:1px solid #F0DDB8; border-radius:12px; padding:14px 18px; margin-bottom:18px; font-size:13px; color:var(--ink); line-height:1.5;}
+  .tpv-login-btn{flex-shrink:0; border:none; background:var(--accent); color:#fff; border-radius:8px; padding:8px 14px; font-size:12.5px; font-weight:700; cursor:pointer; white-space:nowrap;}
+  .tpv-card{background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:28px; text-align:center;}
+  .tpv-title{font-size:17px; font-weight:800; margin:0 0 16px;}
+  .tpv-content{background:var(--surface-2); border-radius:10px; padding:40px 20px; font-size:13px; color:var(--ink-faint); margin-bottom:20px;}
+  .tpv-actions{display:flex; gap:10px; justify-content:center;}
+  .tpv-btn{border:1px solid var(--border); background:var(--surface); padding:10px 18px; border-radius:9px; font-size:13.5px; font-weight:700; color:var(--ink); cursor:pointer;}
+  .tpv-btn.locked{opacity:.5; cursor:not-allowed; background:var(--surface-2);}
+  .student-title{font-size:19px; font-weight:800; margin:0 0 8px;}
+  .student-sub-green{font-size:14px; font-weight:700; color:var(--green); margin:0 0 26px;}
+
+  @media (max-width:860px){
+    .proto{flex-direction:column;}
+    .pdf-pane.collapsed{max-width:none; min-width:0;}
+    .module-grid{grid-template-columns:1fr;}
+    .book-grid{grid-template-columns:repeat(2,1fr);}
+    .myroom-body{flex-direction:column;}
+    .col-list{width:100%; border-right:none; border-bottom:1px solid var(--border);}
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= APP HEADER ================= -->
+<header class="app-header">
+  <div class="app-header-left">
+    <button class="hamburger" title="메뉴 (데모 비활성)">☰</button>
+    <button class="app-logo" onclick="goLogoHome()">
+      <span class="logo-badge">🎓</span> YBM AGENT
+    </button>
+  </div>
+  <div class="app-header-right">
+    <button class="hbtn" onclick="openOnboarding(true)">❓ 사용법</button>
+    <button class="hbtn" onclick="showScreen('myroom')">📁 내 작업실</button>
+    <button class="hbtn hbtn-cta" onclick="showScreen('book')">＋ 새 자료 만들기</button>
+    <button class="hbtn" onclick="doLogout()">🚪 로그아웃</button>
+  </div>
+</header>
+
+<main class="app-main">
+
+  <div class="dev-bar">
+    <span class="dev-label">🔧 데모용 — 실제 서비스엔 없음</span>
+    <span class="dev-label">계정:</span>
+    <div class="dev-btns" id="acctBtns">
+      <button class="dev-btn active" data-acct="elem">초등 교사</button>
+      <button class="dev-btn" data-acct="mid-eng">중·고 영어 교사</button>
+      <button class="dev-btn" data-acct="mid-math">중·고 수학 교사</button>
+    </div>
+    <span class="dev-sep">|</span>
+    <span class="dev-label">동료 미리보기 화면:</span>
+    <div class="dev-btns">
+      <button class="dev-btn active" data-member="no" onclick="devToggleMembership(false)">비회원으로 보기</button>
+      <button class="dev-btn" data-member="yes" onclick="devToggleMembership(true)">정회원으로 보기</button>
+    </div>
+    <span class="dev-sep">|</span>
+    <button class="dev-link" onclick="showScreen('gate')">🔍 검토 안내 화면으로</button>
+  </div>
+
+  <div class="step-indicator" id="stepIndicator" style="display:none;">
+    <div class="step-item" data-step="1">
+      <span class="step-circle">1</span>
+      <span class="step-label">교과서·단원 선택</span>
+      <span class="step-status" data-status>대기</span>
+    </div>
+    <div class="step-line"></div>
+    <div class="step-item" data-step="2">
+      <span class="step-circle">2</span>
+      <span class="step-label">페이지 선택</span>
+      <span class="step-status" data-status>대기</span>
+    </div>
+    <div class="step-line"></div>
+    <div class="step-item" data-step="3">
+      <span class="step-circle">3</span>
+      <span class="step-label">자료 만들기</span>
+      <span class="step-status" data-status>대기</span>
+    </div>
+  </div>
+
+  <!-- ============ SCREEN 0: 내부 검토용 안내 게이트 ============ -->
+  <section class="screen" id="screen-gate">
+    <div class="gate-wrap">
+      <div class="gate-banner">
+        <p class="gate-eyebrow">내부 검토용 안내 · 에듀템 · YBM</p>
+        <h1>첫 화면이 두 가지예요</h1>
+        <p>처음 로그인이면 "교과서 선택"부터, 재방문이면 곧장 "내 작업실"로 시작합니다.</p>
+      </div>
+
+      <div class="gate-cards">
+        <div class="gate-card a" onclick="enterFirstTimeMode()">
+          <span class="gate-tag">① 처음 사용하는 선생님</span>
+          <h2>교과서 선택 화면부터 시작</h2>
+          <ul>
+            <li>계정 정보에 맞는 교과서 선택 화면이 첫 화면으로 노출</li>
+            <li>진입 직후 사용법 온보딩 모달 자동 노출</li>
+            <li>아직 만든 자료가 없는 신규 사용자 시나리오</li>
+          </ul>
+          <button class="gate-btn">이 시나리오로 보기 →</button>
+        </div>
+        <div class="gate-card b" onclick="enterReturningMode()">
+          <span class="gate-tag">② 이미 써본 선생님 (재방문)</span>
+          <h2>내 작업실로 곧장 진입</h2>
+          <ul>
+            <li>교과서 선택 없이 바로 "내 작업실"(자료 목록) 화면 노출</li>
+            <li>온보딩 모달은 다시 뜨지 않음 (이미 본 것으로 간주)</li>
+            <li>이미 자료를 만들어본 적 있는 기존 사용자 시나리오</li>
+          </ul>
+          <button class="gate-btn">이 시나리오로 보기 →</button>
+        </div>
+      </div>
+
+      <p class="gate-foot">화면 전환 중 언제든 상단 데모 바의 "🔍 검토 안내 화면으로"를 누르면 이 화면으로 돌아올 수 있어요</p>
+    </div>
+  </section>
+
+  <!-- ============ SCREEN A: 교과서 선택 ============ -->
+  <section class="screen" id="screen-book">
+    <div class="flow-screen">
+      <div class="flow-screen-head">
+        <div>
+          <p class="flow-title">교과서 선택</p>
+          <p class="flow-sub" id="acctSubText">초등 교사 계정 — 영어·수학 교과서가 모두 보입니다.</p>
+        </div>
+      </div>
+      <div id="bookSubjectWrap"></div>
+    </div>
+  </section>
+
+  <!-- ============ SCREEN B: 단원 선택 ============ -->
+  <section class="screen" id="screen-lesson">
+    <div class="flow-screen">
+      <div class="flow-screen-head">
+        <button class="flow-back" onclick="showScreen('book')">‹ 교과서 목록</button>
+        <div>
+          <p class="flow-title" id="lessonBookTitle"></p>
+          <p class="flow-sub">단원을 선택하면 페이지를 고를 수 있어요 — 단원 전체를 다 쓰지 않아도 돼요, 필요한 페이지만 골라보세요</p>
+        </div>
+      </div>
+      <div class="lesson-grid" id="lessonGrid"></div>
+    </div>
+  </section>
+
+  <!-- ============ SCREEN C: 작업공간 (안1 · 탭형) ============ -->
+  <section class="screen" id="screen-ws">
+    <div class="ws-breadcrumb">
+      <button class="flow-back" onclick="showScreen('lesson')">‹ 단원 목록</button>
+      <div>
+        <p class="ws-crumb-title" id="wsCrumbTitle"></p>
+        <p class="ws-crumb-sub">PDF에서 영역을 드래그해 선택한 뒤, 모듈을 클릭하거나 채팅으로 요청하세요</p>
+      </div>
+    </div>
+
+    <div class="proto">
+      <div class="pdf-pane" id="ws-pdf">
+        <div class="pdf-rail" onclick="pdfExpand()">
+          <span class="rail-icon">📄</span>
+          <span class="rail-label" id="ws-rail-label"></span>
+          <span class="rail-expand">⟩</span>
+        </div>
+        <div class="pdf-body-inner">
+          <div class="pdf-meta" id="ws-pdf-meta"></div>
+          <div class="pdf-body" id="ws-pdf-body">
+            <div class="label"><small>마우스로 드래그하면 영역이 선택됩니다 (데모)</small></div>
+            <div class="selection-box" id="ws-selection-box"></div>
+          </div>
+        </div>
+      </div>
+      <div class="side-pane">
+        <div class="selection-summary">
+          <div class="selection-thumb"><span></span><span></span><span></span></div>
+          <div>
+            <p class="k">선택한 영역</p>
+            <p class="v">대화문 텍스트 · 3문장</p>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-toolbar">
+            <button class="toolbar-btn">↺ 이전 대화</button>
+            <button class="toolbar-btn" onclick="resetConversation()">🔄 대화 리셋</button>
+          </div>
+          <div class="tabs-lg">
+            <button class="tab-btn-lg active" id="ws-tab-module" onclick="wsShowTab('module')">
+              <span class="tb-icon">🧩</span>
+              <span class="tb-label">빠르게 자료 만들기</span>
+              <span class="tb-desc">8개 활동지 바로 생성</span>
+            </button>
+            <button class="tab-btn-lg" id="ws-tab-chat" onclick="wsShowTab('chat')">
+              <span class="tb-icon">💬</span>
+              <span class="tb-label">AI에게 요청하기</span>
+              <span class="tb-desc">무엇이든 자유롭게 요청</span>
+            </button>
+          </div>
+
+          <div class="tab-panel active" id="ws-panel-module">
+            <div class="module-grid-wrap" id="ws-module-grid-wrap">
+              <p class="module-cat">학습자료</p>
+              <div class="module-grid">
+                <div class="module-card" onclick="generateResult('PPT 만들기','ppt','📊 PPT 슬라이드','📊 PPT')">
+                  <div class="m-icon" style="background:var(--m-ppt-bg);color:var(--m-ppt);">📊</div>
+                  <p class="m-title">PPT 만들기</p>
+                  <p class="m-sub">문서를 슬라이드로 변환하여 목차와 스크립트를 생성합니다.</p>
+                </div>
+                <div class="module-card" onclick="generateResult('학습 카드 생성','flashcard','🗂️ 학습 카드','🗂️ 학습카드')">
+                  <div class="m-icon" style="background:var(--m-flashcard-bg);color:var(--m-flashcard);">🗂️</div>
+                  <p class="m-title">학습 카드 생성</p>
+                  <p class="m-sub">핵심 단어·숙어로 단어장 학습카드를 생성합니다.</p>
+                </div>
+              </div>
+              <p class="module-cat">활동지</p>
+              <div class="module-grid">
+                <div class="module-card" onclick="generateResult('Speaking 활동지 생성','speaking','🎙️ Speaking 활동지','🎙️ Speaking')">
+                  <div class="m-icon" style="background:var(--m-speaking-bg);color:var(--m-speaking);">🎙️</div>
+                  <p class="m-title">Speaking</p>
+                  <p class="m-sub">발음 연습을 위한 활동지를 생성합니다.</p>
+                </div>
+                <div class="module-card" onclick="generateResult('Writing 활동지 생성','writing','✏️ Writing 활동지','✏️ Writing')">
+                  <div class="m-icon" style="background:var(--m-writing-bg);color:var(--m-writing);">✏️</div>
+                  <p class="m-title">Writing</p>
+                  <p class="m-sub">빈칸 채우기·표 보고 쓰기 등 작문 문제를 생성합니다.</p>
+                </div>
+                <div class="module-card" onclick="generateResult('Listening 활동지 생성','listening','🎧 Listening 활동지','🎧 Listening')">
+                  <div class="m-icon" style="background:var(--m-listening-bg);color:var(--m-listening);">🎧</div>
+                  <p class="m-title">Listening</p>
+                  <p class="m-sub">듣기 연습 및 평가를 위한 활동지를 생성합니다.</p>
+                </div>
+                <div class="module-card" onclick="generateResult('Reading 문제 생성','reading','📖 Reading 문제','📖 Reading')">
+                  <div class="m-icon" style="background:var(--m-reading-bg);color:var(--m-reading);">📖</div>
+                  <p class="m-title">Reading</p>
+                  <p class="m-sub">교과서 본문에서 독해 문제를 출제합니다.</p>
+                </div>
+                <div class="module-card" onclick="wsShowQuizConfig()">
+                  <div class="m-icon" style="background:var(--m-quiz-bg);color:var(--m-quiz);">📄</div>
+                  <p class="m-title">문제지 생성</p>
+                  <p class="m-sub">어휘·어법·대화·독해 문제를 자동 출제합니다.</p>
+                </div>
+                <div class="module-card" onclick="generateResult('미니게임 워크시트 생성','minigame','🎮 미니게임 워크시트','🎮 미니게임')">
+                  <div class="m-icon" style="background:var(--m-minigame-bg);color:var(--m-minigame);">🎮</div>
+                  <p class="m-title">미니 게임</p>
+                  <p class="m-sub">문장 배열·선 긋기 등 인터랙티브 워크시트를 생성합니다.</p>
+                </div>
+              </div>
+            </div>
+            <p class="hint-text" id="ws-module-hint">카드를 클릭하면 바로 생성되어 오른쪽에 미리보기가 뜹니다</p>
+
+            <div class="config-card quiz-config-wrap" id="ws-quiz-config" style="display:none;">
+              <div class="quiz-config-head">
+                <span class="quiz-config-badge">📄 문제지 설정</span>
+                <button class="quiz-config-close" onclick="wsBackToGrid()">✕</button>
+              </div>
+              <p class="field-label">학교급</p>
+              <div class="seg-row" data-field="school" id="ws-q-school-row">
+                <div class="seg-btn" data-val="초등학교" onclick="selectSchoolSeg(this)">초등학교</div>
+                <div class="seg-btn active" data-val="중학교" onclick="selectSchoolSeg(this)">중학교</div>
+                <div class="seg-btn" data-val="고등학교" onclick="selectSchoolSeg(this)">고등학교</div>
+              </div>
+              <p class="field-label">학년</p>
+              <div class="seg-row" data-field="grade" id="ws-q-grade-row"></div>
+              <p class="field-label">카테고리별 문제 수</p>
+              <div class="num-row"><span>어휘</span><span><input type="text" value="3" id="ws-q-voca" oninput="updateQuizSum()"><span class="unit">문제</span></span></div>
+              <div class="num-row"><span>어법</span><span><input type="text" value="3" id="ws-q-grammar" oninput="updateQuizSum()"><span class="unit">문제</span></span></div>
+              <div class="num-row"><span>대화</span><span><input type="text" value="3" id="ws-q-dialog" oninput="updateQuizSum()"><span class="unit">문제</span></span></div>
+              <div class="num-row"><span>독해</span><span><input type="text" value="3" id="ws-q-reading" oninput="updateQuizSum()"><span class="unit">문제</span></span></div>
+              <div class="sum-row">합계 <span id="ws-q-sum">12</span>문제</div>
+              <p class="field-label">난이도</p>
+              <div class="seg-row" data-field="level">
+                <div class="seg-btn" onclick="selectSeg(this)">하 (기초)</div>
+                <div class="seg-btn active" onclick="selectSeg(this)">중 (표준)</div>
+                <div class="seg-btn" onclick="selectSeg(this)">상 (심화)</div>
+              </div>
+              <p class="field-label">요청사항 <span style="font-weight:400; color:var(--ink-faint); font-size:12px;">(선택 — 비워두면 자동 생성)</span></p>
+              <textarea class="req-textarea" placeholder="예: 빈칸 문제 위주로, 더 쉽게"></textarea>
+              <button class="gen-btn-gradient" onclick="wsQuizGenerate()">✨ 문제지 생성</button>
+            </div>
+          </div>
+
+          <div class="tab-panel" id="ws-panel-chat">
+            <p class="hint-text" style="margin:0 0 10px; text-align:left;">이 영역으로 무엇이든 요청해보세요</p>
+            <textarea class="chat-input" id="ws-chat-input" placeholder="예: 이 대화문으로 3턴짜리 롤플레이 대본 만들어줘"></textarea>
+            <button class="send-btn" onclick="wsSendChat()">보내기 ↗</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="preview-pane" id="ws-preview">
+        <div class="panel">
+          <div class="tabs" id="ws-ptabs"></div>
+          <div class="pviews-wrap" id="ws-pviews"></div>
+          <div class="revise-box">
+            <p class="revise-label">💬 모듈로 만든 결과도 채팅으로 바로 수정하세요</p>
+            <div class="revise-row">
+              <input type="text" id="ws-revise-input" placeholder="예: 3번 문제만 더 쉽게 해줘">
+              <button onclick="wsRevise()">↗</button>
+            </div>
+          </div>
+          <button class="more-btn" onclick="pdfExpand()">⟨ PDF 펼치기</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SCREEN D: 내 작업실 ============ -->
+  <section class="screen" id="screen-myroom">
+    <div class="myroom-frame">
+      <div class="myroom-body">
+        <div class="col-list">
+          <div class="col-list-head">
+            <p class="title">내 작업</p>
+            <div class="seg">
+              <button id="segAll" class="active">전체</button>
+              <button id="segFav">★ 즐겨찾기</button>
+              <button id="segShared">공유함</button>
+            </div>
+            <div class="search-row">
+              <div class="search-box">
+                <span class="search-ic">🔍</span>
+                <input type="text" placeholder="파일 검색..." id="searchInput">
+              </div>
+              <div class="filter-wrap">
+                <button class="filter-btn" id="filterBtn">전체 모듈 ▾</button>
+                <div class="filter-dropdown" id="filterDropdown">
+                  <div class="fd-item active" data-type="all">전체 모듈</div>
+                  <div class="fd-group">영어</div>
+                  <div class="fd-item" data-type="PPT">PPT</div>
+                  <div class="fd-item" data-type="학습 카드">학습 카드</div>
+                  <div class="fd-item" data-type="Speaking">Speaking</div>
+                  <div class="fd-item" data-type="Writing">Writing</div>
+                  <div class="fd-item" data-type="Listening">Listening</div>
+                  <div class="fd-item" data-type="Reading">Reading</div>
+                  <div class="fd-item" data-type="문제지">문제지</div>
+                  <div class="fd-item" data-type="미니게임">미니게임</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="item-list" id="itemList"></div>
+        </div>
+        <div class="col-preview">
+          <div class="preview-header" id="previewHeader">
+            <div class="preview-header-left"><p class="title" style="margin:0;">미리보기</p></div>
+          </div>
+          <div class="preview-box" id="previewBox">
+            <p class="empty-hint">항목을 선택하면 미리보기가 표시됩니다.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SCREEN F: 학생 입장 화면 ============ -->
+  <!-- 1차 오픈 범위: 닉네임·접속번호 입력 없이 링크 클릭 시 바로 열람 (2차에서 학생 식별/제출 기능과 함께 재설계 예정) -->
+  <section class="screen" id="screen-student">
+    <button class="flow-back" style="margin-bottom:14px;" onclick="showScreen('myroom')">‹ 내 작업실로</button>
+    <div class="student-wrap">
+      <div class="student-card">
+        <p class="student-title" id="studentDocTitle"></p>
+        <p class="student-sub-green">YBM 선생님이 공유한 자료예요.</p>
+        <div style="background:var(--surface-2);border-radius:10px;padding:30px;font-size:13px;color:var(--ink-faint);">자료 열람 화면 (읽기 전용)</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SCREEN G: 동료 선생님 미리보기 (정회원 게이팅) ============ -->
+  <!-- 미리보기(열람)는 로그인 없이 누구나 가능, 다운로드·재생성 등 실제 기능은 YBM 정회원만 가능 -->
+  <section class="screen" id="screen-teacher-view">
+    <button class="flow-back" style="margin-bottom:14px;" onclick="showScreen('myroom')">‹ 내 작업실로</button>
+    <div class="tpv-wrap">
+      <div class="tpv-banner" id="tpvBanner"></div>
+      <div class="tpv-card">
+        <p class="tpv-title" id="tpvDocTitle"></p>
+        <div class="tpv-content">자료 내용 미리보기 (읽기 전용)</div>
+        <div class="tpv-actions">
+          <button class="tpv-btn" id="tpvDownloadBtn" onclick="tpvTryAction('download')">⬇ 다운로드</button>
+          <button class="tpv-btn" id="tpvRemixBtn" onclick="tpvTryAction('remix')">✎ 이 자료로 새로 만들기</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ================= ONBOARDING MODAL ================= -->
+<div class="onb-overlay" id="onbOverlay">
+  <div class="onb-modal">
+    <button class="onb-close-x" onclick="closeOnboarding()">✕</button>
+    <p class="onb-eyebrow">처음이신가요</p>
+    <h3 class="onb-title">YBM AGENT, 이렇게 사용하세요</h3>
+    <div class="onb-steps">
+      <div class="onb-step">
+        <div class="onb-visual">
+          <div class="onb-shot-bar"><span></span><span></span><span></span></div>
+          <div class="onb-shot-body">
+            <div class="shot-pdf">
+              <div class="shot-pdf-line"></div>
+              <div class="shot-pdf-line"></div>
+              <div class="shot-pdf-line"></div>
+              <div class="shot-select-box"></div>
+            </div>
+          </div>
+        </div>
+        <div class="onb-step-body">
+          <div class="onb-num-row"><span class="onb-num">1</span><p class="onb-step-title">영역 선택</p></div>
+          <p class="onb-step-desc">교과서 PDF에서 원하는 텍스트나 장면을 드래그해서 선택하세요.</p>
+        </div>
+      </div>
+      <div class="onb-step">
+        <div class="onb-visual">
+          <div class="onb-shot-bar"><span></span><span></span><span></span></div>
+          <div class="onb-shot-body">
+            <div class="shot-tabs">
+              <div class="shot-tab active">🧩 빠르게 자료 만들기</div>
+              <div class="shot-tab">💬 AI에게 요청하기</div>
+            </div>
+            <div class="shot-modgrid">
+              <div class="shot-mod" style="background:var(--m-ppt-bg);color:var(--m-ppt);">📊</div>
+              <div class="shot-mod" style="background:var(--m-speaking-bg);color:var(--m-speaking);">🎙️</div>
+              <div class="shot-mod" style="background:var(--m-quiz-bg);color:var(--m-quiz);">📄</div>
+              <div class="shot-mod" style="background:var(--m-minigame-bg);color:var(--m-minigame);">🎮</div>
+            </div>
+          </div>
+        </div>
+        <div class="onb-step-body">
+          <div class="onb-num-row"><span class="onb-num">2</span><p class="onb-step-title">빠르게 만들거나 AI에게 요청</p></div>
+          <p class="onb-step-desc">"빠르게 자료 만들기" 탭에서 원하는 활동지를 바로 클릭하거나, "AI에게 요청하기" 탭에서 자유롭게 요청하세요.</p>
+        </div>
+      </div>
+      <div class="onb-step">
+        <div class="onb-visual">
+          <div class="onb-shot-bar"><span></span><span></span><span></span></div>
+          <div class="onb-shot-body">
+            <div class="shot-result">
+              <p class="shot-result-title">📊 PPT 슬라이드</p>
+              <div class="shot-result-line"></div>
+              <div class="shot-result-line"></div>
+              <div class="shot-result-line"></div>
+              <div class="shot-save">✓ 작업실에 저장됨</div>
+            </div>
+          </div>
+        </div>
+        <div class="onb-step-body">
+          <div class="onb-num-row"><span class="onb-num">3</span><p class="onb-step-title">확인하고 저장</p></div>
+          <p class="onb-step-desc">오른쪽 미리보기에서 결과를 확인하고, 채팅으로 이어서 수정하거나 작업실에 저장하세요.</p>
+        </div>
+      </div>
+    </div>
+    <div class="onb-foot">
+      <label class="onb-remember">
+        <input type="checkbox" id="onbRemember"> 일주일 동안 보지 않음
+      </label>
+      <button class="onb-close" onclick="closeOnboarding()">시작하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= PAGE PICKER MODAL ================= -->
+<div class="pp-overlay" id="ppOverlay">
+  <div class="pp-modal">
+    <div class="pp-header">
+      <p class="pp-title">📄 업로드할 페이지를 선택하세요</p>
+      <div style="display:flex; align-items:center; gap:14px;">
+        <span class="pp-count" id="ppCount"></span>
+        <button class="onb-close-x" style="position:static;" onclick="cancelPagePicker()">✕</button>
+      </div>
+    </div>
+    <div class="pp-toolbar">
+      <button class="pp-tbtn" onclick="ppSelectAll()">☑ 전체 선택</button>
+      <button class="pp-tbtn" onclick="ppDeselectAll()">☐ 전체 해제</button>
+      <span class="pp-chip" id="ppChip"></span>
+      <span class="pp-hint">기본은 단원 전체가 선택돼요 · 필요 없는 페이지는 눌러서 빼세요</span>
+    </div>
+    <div class="pp-grid-wrap">
+      <div class="pp-grid" id="ppGrid"></div>
+    </div>
+    <div class="pp-footer">
+      <button class="pp-btn-cancel" onclick="cancelPagePicker()">취소</button>
+      <button class="pp-btn-load" id="ppLoadBtn" onclick="confirmPagePicker()">☁ 불러오기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= SHARE MODAL ================= -->
+<div class="onb-overlay" id="shareOverlay">
+  <div class="modal-share">
+    <button class="onb-close-x" onclick="closeShareModal()">✕</button>
+    <h3 class="modal-title-lg" id="shareDocTitle">자료 공유</h3>
+    <p class="modal-sub-lg">QR코드 또는 아래 링크를 복사하여 학생들에게 전달해 주세요.</p>
+    <div class="qr-box-lg"><div class="qr" id="qrModal"></div></div>
+    <div class="url-row">
+      <input type="text" id="shareUrlInput" readonly>
+      <button class="btn-copy" id="copyBtn">복사</button>
+    </div>
+    <div class="warn-box"><p>⏱️ 이 링크는 1회성이며, 수업(회차) 종료 시 자동 만료됩니다.</p></div>
+    <button class="share-preview-link" onclick="openStudentPreview()">학생 화면 미리보기 열어보기 →</button>
+  </div>
+</div>
+
+<!-- ================= TEACHER SHARE MODAL ================= -->
+<div class="onb-overlay" id="teacherShareOverlay">
+  <div class="modal-share">
+    <button class="onb-close-x" onclick="closeTeacherShareModal()">✕</button>
+    <h3 class="modal-title-lg" id="teacherShareDocTitle">자료 공유</h3>
+    <p class="modal-sub-lg">링크를 복사해 동료 선생님께 전달하세요. 링크를 받은 선생님은 이 자료를 열람할 수 있어요.</p>
+    <div class="url-row">
+      <input type="text" id="teacherShareUrlInput" readonly>
+      <button class="btn-copy" id="teacherCopyBtn">복사</button>
+    </div>
+    <div class="warn-box"><p>🔒 미리보기는 누구나 볼 수 있지만, 다운로드·재생성 등 실제 기능은 YBM 정회원만 이용할 수 있어요.</p></div>
+    <button class="share-preview-link" onclick="openTeacherPreview()">동료 선생님 화면 미리보기 열어보기 →</button>
+  </div>
+</div>
+
+<!-- ================= 생성 자료 확대 미리보기 ================= -->
+<div class="expand-overlay" id="expandOverlay">
+  <div class="expand-modal">
+    <button class="onb-close-x" onclick="closeResultExpand()">✕</button>
+    <p class="expand-title" id="expandTitle"></p>
+    <p class="expand-sub" id="expandSub"></p>
+    <div class="expand-content" id="expandContent">자료 내용 확대 미리보기 (읽기 전용)</div>
+  </div>
+</div>
+
+<script>
+  /* ================= NAVIGATION ================= */
+  function showScreen(name){
+    document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
+    document.getElementById('screen-' + name).classList.add('active');
+    window.scrollTo({top:0, behavior:'instant' in window ? 'instant' : 'auto'});
+
+    const stepScreens = {book: 1, lesson: 1, ws: 3};
+    const stepIndicator = document.getElementById('stepIndicator');
+    if(stepScreens[name]){
+      stepIndicator.style.display = 'flex';
+      setStep(stepScreens[name]);
+    } else {
+      stepIndicator.style.display = 'none';
+    }
+  }
+
+  /* ================= 단계 진행 표시 ================= */
+  let currentStep = 0;
+  let step3Saved = false;
+  function setStep(step){
+    currentStep = step;
+    if(step === 3) step3Saved = false; // 새 작업공간 진입 시 저장 상태 초기화
+    renderStepIndicator();
+  }
+  function renderStepIndicator(){
+    for(let i=1;i<=3;i++){
+      const el = document.querySelector('.step-item[data-step="' + i + '"]');
+      if(!el) continue;
+      const statusEl = el.querySelector('[data-status]');
+      el.classList.remove('wait','active','done');
+      if(i === 3 && step3Saved){
+        el.classList.add('done');
+        statusEl.textContent = '완료';
+      } else if(i < currentStep){
+        el.classList.add('done');
+        statusEl.textContent = '완료';
+      } else if(i === currentStep){
+        el.classList.add('active');
+        statusEl.textContent = '진행중';
+      } else {
+        el.classList.add('wait');
+        statusEl.textContent = '대기';
+      }
+    }
+  }
+
+  function goLogoHome(){
+    showScreen(hasVisitedBefore() ? 'myroom' : 'book');
+  }
+
+  function doLogout(){
+    alert('로그아웃되었습니다. (데모 — 랜딩페이지 연동은 추후 개발 예정)');
+    showScreen(hasVisitedBefore() ? 'myroom' : 'book');
+  }
+
+  /* ================= VISIT / ONBOARDING (localStorage) ================= */
+  /* ⚠️ TODO (실제 개발 단계 필수 반영):
+     지금은 브라우저 localStorage로 "방문 이력"을 저장하고 있는데, 이건 프로토타입 데모용 임시 방편임.
+     학교는 여러 교사가 같은 PC를 공유하는 경우가 많아서, 브라우저 기준으로 방문 여부를 저장하면
+     - A 선생님이 로그인해서 한 번 써보고 나가면, 같은 PC에서 B 선생님이 처음 로그인해도 "재방문자"로 오인되어
+       온보딩 없이 곧장 내 작업실로 들어가버릴 수 있음
+     - 반대로 매번 다른 브라우저/기기로 로그인하면 실제로는 재방문자인데 계속 "최초 방문자" 취급될 수 있음
+     → 실제 개발 단계에서는 반드시 "계정(로그인 세션) 기준"으로 방문 이력·온보딩 노출 여부를 서버에 저장하도록 변경해야 함
+        (예: 로그인 응답에 hasVisitedBefore 플래그를 포함시키거나, 유저 프로필 테이블에 last_login/onboarding_seen 컬럼 추가) */
+  const LS_VISITED = 'ybmagent_visited';
+  const LS_ONB_DISMISS_UNTIL = 'ybmagent_onb_dismiss_until';
+  const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
+  function hasVisitedBefore(){
+    return localStorage.getItem(LS_VISITED) === '1';
+  }
+  function markVisited(){
+    localStorage.setItem(LS_VISITED, '1');
+  }
+  function shouldShowOnboarding(){
+    const until = Number(localStorage.getItem(LS_ONB_DISMISS_UNTIL) || 0);
+    return Date.now() > until;
+  }
+  function openOnboarding(force){
+    document.getElementById('onbOverlay').classList.add('show');
+    document.getElementById('onbRemember').checked = false;
+  }
+  function closeOnboarding(){
+    const remember = document.getElementById('onbRemember').checked;
+    if(remember){
+      localStorage.setItem(LS_ONB_DISMISS_UNTIL, String(Date.now() + WEEK_MS));
+    }
+    document.getElementById('onbOverlay').classList.remove('show');
+  }
+  document.getElementById('onbOverlay').addEventListener('click', function(e){
+    if(e.target === this) closeOnboarding();
+  });
+
+  function devResetVisit(){
+    localStorage.removeItem(LS_VISITED);
+    localStorage.removeItem(LS_ONB_DISMISS_UNTIL);
+    location.reload();
+  }
+
+  function devPreviewReturning(){
+    markVisited();
+    showScreen('myroom');
+    if(shouldShowOnboarding()){
+      setTimeout(openOnboarding, 400);
+    }
+  }
+
+  function enterFirstTimeMode(){
+    localStorage.removeItem(LS_VISITED);
+    localStorage.removeItem(LS_ONB_DISMISS_UNTIL);
+    showScreen('book');
+    markVisited();
+    setTimeout(openOnboarding, 400);
+  }
+
+  function enterReturningMode(){
+    devPreviewReturning();
+  }
+
+  function initLanding(){
+    // 내부 검토용: 방문 이력과 무관하게 항상 안내 게이트 화면에서 시작
+    showScreen('gate');
+  }
+
+  /* ================= 교과서 · 단원 데이터 ================= */
+  const BOOKS = {
+    elem: {
+      '영어': [
+        {id:'e-el-1', title:'초등 영어 3학년', pub:'YBM · 최희경', color:'#4B4FE0'},
+        {id:'e-el-2', title:'초등 영어 4학년', pub:'YBM · 최희경', color:'#4B4FE0'},
+        {id:'e-el-3', title:'초등 영어 5학년', pub:'YBM · 최희경', color:'#4B4FE0'},
+        {id:'e-el-4', title:'초등 영어 6학년', pub:'YBM · 최희경', color:'#4B4FE0'},
+        {id:'e-el-5', title:'초등 영어 3학년', pub:'YBM · 김혜리', color:'#3B6FD4'},
+        {id:'e-el-6', title:'초등 영어 4학년', pub:'YBM · 김혜리', color:'#3B6FD4'},
+        {id:'e-el-7', title:'초등 영어 5학년', pub:'YBM · 김혜리', color:'#3B6FD4'},
+        {id:'e-el-8', title:'초등 영어 6학년', pub:'YBM · 김혜리', color:'#3B6FD4'}
+      ],
+      '수학': [
+        {id:'m-el-1', title:'초등 수학 3-1', pub:'YBM · 류희찬', color:'#2E9E4F'},
+        {id:'m-el-2', title:'초등 수학 3-2', pub:'YBM · 류희찬', color:'#2E9E4F'},
+        {id:'m-el-3', title:'초등 수학 4-1', pub:'YBM · 류희찬', color:'#2E9E4F'},
+        {id:'m-el-4', title:'초등 수학 4-2', pub:'YBM · 류희찬', color:'#2E9E4F'},
+        {id:'m-el-5', title:'초등 수학 5-1', pub:'YBM · 류희찬', color:'#159C8B'},
+        {id:'m-el-6', title:'초등 수학 5-2', pub:'YBM · 류희찬', color:'#159C8B'},
+        {id:'m-el-7', title:'초등 수학 6-1', pub:'YBM · 류희찬', color:'#159C8B'},
+        {id:'m-el-8', title:'초등 수학 6-2', pub:'YBM · 류희찬', color:'#159C8B'}
+      ]
+    },
+    'mid-eng': {
+      '영어': [
+        {id:'e-mid-1', title:'중학 영어 1', pub:'YBM · 박준언', color:'#4B4FE0'},
+        {id:'e-mid-2', title:'중학 영어 2', pub:'YBM · 박준언', color:'#6A5ACD'},
+        {id:'e-mid-3', title:'중학 영어 3', pub:'YBM · 박준언', color:'#8B5FBF'}
+      ]
+    },
+    'mid-math': {
+      '수학': [
+        {id:'m-mid-1', title:'중학 수학 1', pub:'YBM · 류', color:'#2E9E4F'},
+        {id:'m-mid-2', title:'중학 수학 2', pub:'YBM · 류', color:'#159C8B'},
+        {id:'m-mid-3', title:'중학 수학 3', pub:'YBM · 류', color:'#2B7FD1'}
+      ]
+    }
+  };
+  const ACCT_LABEL = {
+    elem: '초등 교사 계정 — 영어·수학 교과서가 모두 보입니다.',
+    'mid-eng': '중·고 영어 교사 계정 — 담당 과목인 영어 교과서만 보입니다.',
+    'mid-math': '중·고 수학 교사 계정 — 담당 과목인 수학 교과서만 보입니다.'
+  };
+  let currentAcct = 'elem';
+  let currentCtx = null; // {book, lessonNum, page}
+
+  function renderBookScreen(){
+    document.getElementById('acctSubText').textContent = ACCT_LABEL[currentAcct];
+    const wrap = document.getElementById('bookSubjectWrap');
+    wrap.innerHTML = '';
+    const subjects = BOOKS[currentAcct];
+    Object.keys(subjects).forEach(function(subject){
+      const block = document.createElement('div');
+      block.className = 'subject-block';
+      const booksHtml = subjects[subject].map(function(b){
+        return '<div class="book-cover" onclick="openLessons(\'' + b.id + '\')">' +
+          '<div class="cover-img" style="background:linear-gradient(160deg,' + b.color + ',' + b.color + 'CC)">' + b.title + '</div>' +
+          '<p class="cover-pub">' + b.pub + '</p>' +
+        '</div>';
+      }).join('');
+      block.innerHTML = '<p class="subject-label">' + subject + ' 교과서</p><div class="book-grid">' + booksHtml + '</div>';
+      wrap.appendChild(block);
+    });
+  }
+
+  document.getElementById('acctBtns').addEventListener('click', function(e){
+    const btn = e.target.closest('.dev-btn');
+    if(!btn) return;
+    document.querySelectorAll('#acctBtns .dev-btn').forEach(function(b){ b.classList.remove('active'); });
+    btn.classList.add('active');
+    currentAcct = btn.dataset.acct;
+    renderBookScreen();
+    showScreen('book');
+  });
+
+  function findBook(bookId){
+    const subjects = BOOKS[currentAcct];
+    for(const subject in subjects){
+      const found = subjects[subject].find(function(b){ return b.id === bookId; });
+      if(found) return found;
+    }
+    return null;
+  }
+
+  function openLessons(bookId){
+    const book = findBook(bookId);
+    if(!book) return;
+    document.getElementById('lessonBookTitle').textContent = book.title + ' · 단원 선택';
+
+    const lessonCount = 8 + Math.floor(Math.random() * 6); // 8~13개
+    const grid = document.getElementById('lessonGrid');
+    grid.innerHTML = '';
+    for(let i = 1; i <= lessonCount; i++){
+      const startPage = 8 + (i - 1) * 14;
+      const endPage = startPage + 12;
+      const card = document.createElement('div');
+      card.className = 'lesson-card';
+      card.innerHTML =
+        '<p class="lesson-num">LESSON ' + i + '</p>' +
+        '<p class="lesson-name">' + book.title.replace(/^(초등|중학)\s?/, '') + ' ' + i + '단원</p>' +
+        '<p class="lesson-page">p.' + startPage + '–' + endPage + '</p>';
+      card.addEventListener('click', function(){ openPagePicker(book, i, startPage, endPage); });
+      grid.appendChild(card);
+    }
+    showScreen('lesson');
+  }
+
+  /* ================= 페이지 선택 모달 (단원 열기) ================= */
+  let ppCtx = null;
+  let ppTotal = 0;
+  let ppSelected = new Set();
+  const PP_PAGE_COLORS = ['#4B4FE0','#3B6FD4','#2B7FD1','#159C8B','#2E9E4F','#8B5FBF','#6A5ACD','#D64550'];
+
+  function openPagePicker(book, lessonNum, startPage, endPage){
+    ppCtx = {book: book, lessonNum: lessonNum, startPage: startPage};
+    ppTotal = Math.max(6, Math.min(18, endPage - startPage + 1));
+    ppSelected = new Set(Array.from({length: ppTotal}, function(_, i){ return i + 1; }));
+    document.getElementById('ppChip').textContent = book.title + ' · Lesson ' + lessonNum;
+    renderPagePicker();
+    document.getElementById('ppOverlay').classList.add('show');
+    setStep(2);
+  }
+
+  function renderPagePicker(){
+    const grid = document.getElementById('ppGrid');
+    grid.innerHTML = '';
+    for(let p = 1; p <= ppTotal; p++){
+      const selected = ppSelected.has(p);
+      const color = PP_PAGE_COLORS[(p - 1) % PP_PAGE_COLORS.length];
+      const cell = document.createElement('div');
+      cell.className = 'pp-page' + (selected ? ' selected' : '');
+      cell.innerHTML =
+        '<div class="pp-page-thumb" style="background:linear-gradient(160deg,' + color + ',' + color + 'CC)">' +
+          '<div class="pp-page-line" style="width:70%"></div>' +
+          '<div class="pp-page-line" style="width:92%"></div>' +
+          '<div class="pp-page-line" style="width:55%"></div>' +
+        '</div>' +
+        '<span class="pp-page-num">' + p + '</span>' +
+        '<span class="pp-page-check">✓</span>';
+      cell.addEventListener('click', function(){ ppTogglePage(p); });
+      grid.appendChild(cell);
+    }
+    document.getElementById('ppCount').textContent = ppTotal + '페이지 중 ' + ppSelected.size + '페이지 선택됨';
+    const loadBtn = document.getElementById('ppLoadBtn');
+    loadBtn.textContent = '☁ 불러오기 (' + ppSelected.size + 'p)';
+    loadBtn.disabled = ppSelected.size === 0;
+  }
+
+  function ppTogglePage(p){
+    if(ppSelected.has(p)) ppSelected.delete(p); else ppSelected.add(p);
+    renderPagePicker();
+  }
+  function ppSelectAll(){
+    ppSelected = new Set(Array.from({length: ppTotal}, function(_, i){ return i + 1; }));
+    renderPagePicker();
+  }
+  function ppDeselectAll(){
+    ppSelected = new Set();
+    renderPagePicker();
+  }
+  function cancelPagePicker(){
+    document.getElementById('ppOverlay').classList.remove('show');
+    setStep(1);
+  }
+  function confirmPagePicker(){
+    if(ppSelected.size === 0) return;
+    const count = ppSelected.size;
+    document.getElementById('ppOverlay').classList.remove('show');
+    enterWorkspace(ppCtx.book, ppCtx.lessonNum, ppCtx.startPage, count);
+  }
+  document.getElementById('ppOverlay').addEventListener('click', function(e){
+    if(e.target === this) cancelPagePicker();
+  });
+
+  function enterWorkspace(book, lessonNum, page, pageCount){
+    currentCtx = {book: book, lessonNum: lessonNum, page: page};
+    const loadedNote = pageCount ? ' · ' + pageCount + '페이지 불러옴' : '';
+    const label = 'Lesson ' + lessonNum + ' · p.' + page + loadedNote;
+    document.getElementById('ws-pdf-meta').textContent = label;
+    document.getElementById('ws-rail-label').textContent = 'Lesson ' + lessonNum + loadedNote;
+    document.getElementById('wsCrumbTitle').textContent = book.title + ' · ' + lessonNum + '단원';
+    resetConversation();
+    showScreen('ws');
+  }
+
+  /* ================= 작업공간 (안1) ================= */
+  function wsShowTab(which){
+    document.getElementById('ws-tab-module').classList.toggle('active', which==='module');
+    document.getElementById('ws-tab-chat').classList.toggle('active', which==='chat');
+    document.getElementById('ws-panel-module').classList.toggle('active', which==='module');
+    document.getElementById('ws-panel-chat').classList.toggle('active', which==='chat');
+  }
+  function wsSendChat(){
+    const input = document.getElementById('ws-chat-input');
+    const val = input.value.trim();
+    if(!val) return;
+    generateResult(val);
+    input.value = '';
+  }
+  function wsRevise(){
+    const input = document.getElementById('ws-revise-input');
+    const val = input.value.trim();
+    if(!val) return;
+    generateResult(val, previewState.active || undefined);
+    input.value = '';
+  }
+
+  function selectSeg(el){
+    Array.from(el.parentElement.children).forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+  }
+  const GRADE_OPTIONS = {
+    '초등학교': ['3학년','4학년','5학년','6학년'],
+    '중학교': ['1학년','2학년','3학년'],
+    '고등학교': ['1학년','2학년','3학년']
+  };
+  function renderGradeOptions(school, selectedGrade){
+    const row = document.getElementById('ws-q-grade-row');
+    row.innerHTML = '';
+    const opts = GRADE_OPTIONS[school] || GRADE_OPTIONS['중학교'];
+    const target = opts.includes(selectedGrade) ? selectedGrade : opts[0];
+    opts.forEach(function(g){
+      const btn = document.createElement('div');
+      btn.className = 'seg-btn' + (g === target ? ' active' : '');
+      btn.textContent = g;
+      btn.onclick = function(){ selectSeg(btn); };
+      row.appendChild(btn);
+    });
+  }
+  function selectSchoolSeg(el){
+    selectSeg(el);
+    renderGradeOptions(el.dataset.val, null);
+  }
+  function parseBookGrade(book){
+    if(!book) return {school:'중학교', grade:'1학년'};
+    const title = book.title;
+    if(title.indexOf('초등') === 0){
+      const m = title.match(/(\d)(?:학년|-\d)/);
+      return {school:'초등학교', grade:(m ? m[1] : '3') + '학년'};
+    }
+    if(title.indexOf('중학') === 0){
+      const m = title.match(/(\d)$/);
+      return {school:'중학교', grade:(m ? m[1] : '1') + '학년'};
+    }
+    if(title.indexOf('고등') === 0 || title.indexOf('고교') === 0){
+      const m = title.match(/(\d)$/);
+      return {school:'고등학교', grade:(m ? m[1] : '1') + '학년'};
+    }
+    return {school:'중학교', grade:'1학년'};
+  }
+  function applyQuizContextDefaults(){
+    const info = parseBookGrade(currentCtx ? currentCtx.book : null);
+    document.querySelectorAll('#ws-q-school-row .seg-btn').forEach(function(b){
+      b.classList.toggle('active', b.dataset.val === info.school);
+    });
+    renderGradeOptions(info.school, info.grade);
+  }
+  function updateQuizSum(){
+    const cats = ['voca','grammar','dialog','reading'];
+    let sum = 0;
+    cats.forEach(k => { sum += Number(document.getElementById('ws-q-' + k).value) || 0; });
+    document.getElementById('ws-q-sum').textContent = sum;
+  }
+  function activeSeg(field){
+    return document.querySelector('#ws-quiz-config .seg-row[data-field="' + field + '"] .active').textContent;
+  }
+  function quizSummary(){
+    const school = activeSeg('school');
+    const grade = activeSeg('grade');
+    const level = activeSeg('level');
+    const sum = document.getElementById('ws-q-sum').textContent;
+    return school + ' ' + grade + ' · ' + level + ' · 총 ' + sum + '문제';
+  }
+  function wsShowQuizConfig(){
+    document.getElementById('ws-module-grid-wrap').style.display = 'none';
+    document.getElementById('ws-module-hint').style.display = 'none';
+    document.getElementById('ws-quiz-config').style.display = 'flex';
+    applyQuizContextDefaults();
+  }
+  function wsBackToGrid(){
+    document.getElementById('ws-quiz-config').style.display = 'none';
+    document.getElementById('ws-module-grid-wrap').style.display = 'block';
+    document.getElementById('ws-module-hint').style.display = 'block';
+  }
+  function wsQuizGenerate(){
+    const summary = quizSummary();
+    wsBackToGrid();
+    generateResult(summary, 'quiz', '📄 문제지');
+  }
+
+  const previewState = { keys: [], active: null };
+
+  function ensureTab(key, tabLabel){
+    if(previewState.keys.includes(key)) return;
+    previewState.keys.push(key);
+    const tabBtn = document.createElement('button');
+    tabBtn.className = 'tab-btn';
+    tabBtn.id = 'ws-ptab-' + key;
+    tabBtn.textContent = tabLabel;
+    tabBtn.onclick = function(){ setPreviewTab(key); };
+    document.getElementById('ws-ptabs').appendChild(tabBtn);
+
+    const panel = document.createElement('div');
+    panel.className = 'tab-panel';
+    panel.id = 'ws-pview-' + key;
+    panel.innerHTML =
+      '<div class="result-card">' +
+        '<div class="rc-head-row">' +
+          '<p class="rc-title" id="ws-presult-' + key + '-title"></p>' +
+          '<button class="expand-btn" onclick="openResultExpand(\'' + key + '\')" title="확인하기">🔍 확인하기</button>' +
+        '</div>' +
+        '<p class="rc-sub" id="ws-presult-' + key + '-sub">아직 생성되지 않음</p>' +
+        '<button class="save-btn" id="ws-presult-' + key + '-save" onclick="saveResult(\'' + key + '\')">💾 작업실에 저장</button>' +
+      '</div>';
+    document.getElementById('ws-pviews').appendChild(panel);
+  }
+
+  function generateResult(text, key, title, tabLabel){
+    key = key || (text.includes('문제지') ? 'quiz' : 'chat');
+    title = title || (key === 'quiz' ? '📄 문제지' : '📝 결과');
+    tabLabel = tabLabel || title;
+
+    const isNew = !previewState.keys.includes(key);
+    ensureTab(key, tabLabel);
+
+    document.getElementById('ws-presult-' + key + '-title').textContent = title;
+    document.getElementById('ws-presult-' + key + '-sub').textContent = (isNew ? '생성됨 · ' : '갱신됨 · ') + text.slice(0, 30);
+
+    const saveBtn = document.getElementById('ws-presult-' + key + '-save');
+    saveBtn.textContent = '💾 작업실에 저장';
+    saveBtn.classList.remove('saved');
+    saveBtn.disabled = false;
+
+    document.getElementById('ws-preview').style.display = 'flex';
+    document.getElementById('ws-pdf').classList.add('collapsed');
+    setPreviewTab(key);
+  }
+  function setPreviewTab(key){
+    previewState.active = key;
+    previewState.keys.forEach(function(k){
+      document.getElementById('ws-ptab-' + k).classList.toggle('active', k === key);
+      document.getElementById('ws-pview-' + k).classList.toggle('active', k === key);
+    });
+  }
+  function pdfExpand(){
+    document.getElementById('ws-pdf').classList.remove('collapsed');
+  }
+  function resetConversation(){
+    previewState.keys = [];
+    previewState.active = null;
+    document.getElementById('ws-ptabs').innerHTML = '';
+    document.getElementById('ws-pviews').innerHTML = '';
+    document.getElementById('ws-preview').style.display = 'none';
+    pdfExpand();
+    wsBackToGrid();
+    wsShowTab('module');
+    document.getElementById('ws-chat-input').value = '';
+    document.getElementById('ws-revise-input').value = '';
+  }
+
+  const MODULE_META = {
+    ppt:{type:'PPT', icon:'📊', cls:'ic-ppt'},
+    flashcard:{type:'학습 카드', icon:'🗂', cls:'ic-flashcard'},
+    speaking:{type:'Speaking', icon:'🎙', cls:'ic-speaking'},
+    writing:{type:'Writing', icon:'✏️', cls:'ic-writing'},
+    listening:{type:'Listening', icon:'🎧', cls:'ic-listening'},
+    reading:{type:'Reading', icon:'📖', cls:'ic-reading'},
+    quiz:{type:'문제지', icon:'📄', cls:'ic-quiz'},
+    minigame:{type:'미니게임', icon:'🎮', cls:'ic-minigame'},
+    chat:{type:'AI 요청 결과', icon:'📝', cls:'ic-flashcard'}
+  };
+
+  function saveResult(key){
+    const btn = document.getElementById('ws-presult-' + key + '-save');
+    btn.textContent = '✓ 작업실에 저장됨';
+    btn.classList.add('saved');
+    btn.disabled = true;
+
+    const meta = MODULE_META[key] || MODULE_META.chat;
+    const author = currentCtx ? currentCtx.book.pub.split('·')[1].trim() : '선생님';
+    const title = currentCtx
+      ? currentCtx.book.title.replace(/\s/g,'_') + '_(' + author + ')_' + currentCtx.lessonNum + '단원_' + meta.type
+      : '새 자료_' + meta.type;
+    items.unshift({
+      id: Date.now(), title: title, type: meta.type, icon: meta.icon, cls: meta.cls,
+      date: '방금 생성', fav:false, sharedTeacher:false
+    });
+    renderList();
+    step3Saved = true;
+    renderStepIndicator();
+  }
+
+  /* ================= 생성 자료 확대 미리보기 ================= */
+  function openResultExpand(key){
+    const title = document.getElementById('ws-presult-' + key + '-title').textContent;
+    const sub = document.getElementById('ws-presult-' + key + '-sub').textContent;
+    document.getElementById('expandTitle').textContent = title;
+    document.getElementById('expandSub').textContent = sub;
+    document.getElementById('expandContent').textContent = title + ' 콘텐츠 확대 미리보기 (읽기 전용)';
+    document.getElementById('expandOverlay').classList.add('show');
+  }
+  function closeResultExpand(){
+    document.getElementById('expandOverlay').classList.remove('show');
+  }
+  document.getElementById('expandOverlay').addEventListener('click', function(e){
+    if(e.target === this) closeResultExpand();
+  });
+
+  /* ================= 내 작업실 ================= */
+  const items = [
+    {id:1, title:"영어_1_(김은형)_4단원_미니게임", type:"미니게임", icon:"🎮", cls:"ic-minigame", date:"7월 28일", fav:true, sharedTeacher:false},
+    {id:2, title:"영어_1_(박준언)_1단원_PPT", type:"PPT", icon:"📊", cls:"ic-ppt", date:"7월 8일", fav:true, sharedTeacher:false},
+    {id:3, title:"초등수학_3-1_(류희찬)_3단원_문제지", type:"문제지", icon:"📄", cls:"ic-quiz", date:"7월 5일", fav:false, sharedTeacher:false}
+  ];
+
+  let filter = 'all';
+  let typeFilter = 'all';
+  let searchText = '';
+  let selectedId = null;
+
+  function parseDateSort(str){
+    if(str === '방금 생성') return 999999;
+    const m = str.match(/(\d+)월\s*(\d+)일/);
+    return m ? parseInt(m[1])*100 + parseInt(m[2]) : 0;
+  }
+
+  function renderList(){
+    const el = document.getElementById('itemList');
+    el.innerHTML = '';
+    const rows = items.filter(i =>
+      (filter==='all' || (filter==='fav' && i.fav) || (filter==='shared' && i.sharedTeacher)) &&
+      (typeFilter==='all' || i.type===typeFilter) &&
+      (searchText==='' || i.title.toLowerCase().includes(searchText.toLowerCase()))
+    ).sort((a,b) => parseDateSort(b.date) - parseDateSort(a.date));
+
+    if(rows.length===0){
+      const empty = document.createElement('div');
+      empty.className = 'empty-state';
+      if(filter==='fav'){
+        empty.innerHTML = '<div class="es-icon">☆</div><p>즐겨찾기한 자료가 없습니다.<br>자주 쓰는 자료에 별표를 눌러 모아보세요.</p>';
+      } else if(filter==='shared'){
+        empty.innerHTML = '<div class="es-icon">🔗</div><p>동료선생님들에게 공유한 자료가 없습니다.</p>';
+      } else {
+        empty.innerHTML = '<div class="es-icon">🔍</div><p>조건에 맞는 자료가 없습니다.</p>';
+      }
+      el.appendChild(empty);
+      return;
+    }
+
+    rows.forEach(item=>{
+      const row = document.createElement('div');
+      row.className = 'item-row' + (selectedId===item.id ? ' selected' : '');
+      row.innerHTML =
+        '<span class="type-tag ' + item.cls + '">' + item.type + '</span>' +
+        '<div class="item-meta">' +
+          '<p class="item-title">' + item.title + '</p>' +
+          '<div class="item-sub-row"><p class="item-sub">' + item.date + '</p>' +
+          (item.sharedTeacher ? '<span class="mini-badge teacher">🧑‍🏫 선생님 공유됨</span>' : '') +
+          '</div>' +
+        '</div>' +
+        '<span class="star ' + (item.fav?'on':'') + '" data-star="' + item.id + '">★</span>' +
+        '<div class="row-actions">' +
+          '<button class="action-icon-btn edit" data-edit="' + item.id + '" title="이름 수정">✎</button>' +
+          '<button class="action-icon-btn delete" data-delete="' + item.id + '" title="삭제">🗑</button>' +
+        '</div>';
+      row.addEventListener('click', (e)=>{
+        if(e.target.closest('[data-star]') || e.target.closest('[data-edit]') || e.target.closest('[data-delete]')){ return; }
+        selectedId = item.id;
+        renderList();
+        showPreview(item);
+      });
+      row.querySelector('[data-star]').addEventListener('click',(e)=>{
+        e.stopPropagation();
+        item.fav = !item.fav;
+        renderList();
+      });
+      row.querySelector('[data-edit]').addEventListener('click',(e)=>{
+        e.stopPropagation();
+        const newTitle = prompt('파일명을 수정하세요.', item.title);
+        if(newTitle && newTitle.trim()){
+          item.title = newTitle.trim();
+          renderList();
+        }
+      });
+      row.querySelector('[data-delete]').addEventListener('click',(e)=>{
+        e.stopPropagation();
+        const ok = confirm('정말 삭제하시겠습니까?\n삭제한 자료는 복구할 수 없으며, 이미 발급된 학생 공유 링크가 있다면 더 이상 접근할 수 없습니다.');
+        if(ok){
+          const idx = items.findIndex(i=>i.id===item.id);
+          if(idx>-1) items.splice(idx,1);
+          if(selectedId===item.id){
+            selectedId = null;
+            document.getElementById('previewHeader').innerHTML = '<div class="preview-header-left"><p class="title" style="margin:0;">미리보기</p></div>';
+            const box = document.getElementById('previewBox');
+            box.classList.remove('filled');
+            box.innerHTML = '<p class="empty-hint">항목을 선택하면 미리보기가 표시됩니다.</p>';
+          }
+          renderList();
+        }
+      });
+      el.appendChild(row);
+    });
+  }
+
+  let previewItem = null;
+  function showPreview(item){
+    previewItem = item;
+    const header = document.getElementById('previewHeader');
+    header.innerHTML =
+      '<div class="preview-header-left">' +
+        '<span class="type-tag ' + item.cls + '">' + item.type + '</span>' +
+        '<span class="name">' + item.title + '</span>' +
+      '</div>' +
+      '<div class="preview-header-actions">' +
+        '<button class="btn-mini primary" onclick="openShareModal()">👥 학생에게 공유</button>' +
+        '<button class="btn-mini' + (item.sharedTeacher ? ' shared' : '') + '" onclick="openTeacherShareModal()">' +
+          (item.sharedTeacher ? '🧑‍🏫 공유됨 · 링크 다시 보기' : '🧑‍🏫 선생님과 공유') +
+        '</button>' +
+        '<button class="btn-icon-mini" title="다운로드">⬇</button>' +
+      '</div>';
+    const box = document.getElementById('previewBox');
+    box.classList.add('filled');
+    box.innerHTML =
+      '<p class="preview-type" style="margin-bottom:8px;">자료 내용 영역 (' + item.date + ' 작업)</p>' +
+      '<div style="width:100%;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:40px 20px;text-align:center;color:var(--ink-faint);font-size:13px;">' + item.title + ' 콘텐츠 미리보기</div>';
+  }
+
+  const segBtns = { all: document.getElementById('segAll'), fav: document.getElementById('segFav'), shared: document.getElementById('segShared') };
+  function setSeg(key){
+    filter = key;
+    Object.entries(segBtns).forEach(([k,btn]) => btn.classList.toggle('active', k===key));
+    renderList();
+  }
+  segBtns.all.addEventListener('click', ()=> setSeg('all'));
+  segBtns.fav.addEventListener('click', ()=> setSeg('fav'));
+  segBtns.shared.addEventListener('click', ()=> setSeg('shared'));
+
+  document.getElementById('searchInput').addEventListener('input', function(){
+    searchText = this.value;
+    renderList();
+  });
+
+  const filterBtn = document.getElementById('filterBtn');
+  const filterDropdown = document.getElementById('filterDropdown');
+  filterBtn.addEventListener('click', (e)=>{
+    e.stopPropagation();
+    filterDropdown.classList.toggle('open');
+  });
+  document.addEventListener('click', ()=>{ filterDropdown.classList.remove('open'); });
+  filterDropdown.querySelectorAll('.fd-item').forEach(el=>{
+    el.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      typeFilter = el.dataset.type;
+      filterDropdown.querySelectorAll('.fd-item').forEach(x=>x.classList.remove('active'));
+      el.classList.add('active');
+      filterBtn.textContent = (typeFilter==='all' ? '전체 모듈' : typeFilter) + ' ▾';
+      filterDropdown.classList.remove('open');
+      renderList();
+    });
+  });
+
+  /* ================= 학생 공유 모달 ================= */
+  function openShareModal(){
+    if(!previewItem) return;
+    document.getElementById('shareDocTitle').textContent = previewItem.title + ' 공유';
+    const code = Math.random().toString(36).slice(2,8);
+    document.getElementById('shareUrlInput').value = 'https://agent.elasolution.com/s/' + code;
+    drawQR(document.getElementById('qrModal'));
+    document.getElementById('shareOverlay').classList.add('show');
+  }
+  function closeShareModal(){
+    document.getElementById('shareOverlay').classList.remove('show');
+  }
+  document.getElementById('shareOverlay').addEventListener('click', function(e){
+    if(e.target === this) closeShareModal();
+  });
+
+  function openTeacherShareModal(){
+    if(!previewItem) return;
+    document.getElementById('teacherShareDocTitle').textContent = previewItem.title + ' 공유';
+    if(!previewItem.teacherShareCode){
+      previewItem.teacherShareCode = Math.random().toString(36).slice(2,8);
+    }
+    document.getElementById('teacherShareUrlInput').value = 'https://agent.elasolution.com/t/' + previewItem.teacherShareCode;
+    if(!previewItem.sharedTeacher){
+      previewItem.sharedTeacher = true;
+      renderList();
+    }
+    showPreview(previewItem); // 버튼 라벨을 "공유됨" 상태로 갱신
+    document.getElementById('teacherShareOverlay').classList.add('show');
+  }
+  function closeTeacherShareModal(){
+    document.getElementById('teacherShareOverlay').classList.remove('show');
+  }
+  document.getElementById('teacherShareOverlay').addEventListener('click', function(e){
+    if(e.target === this) closeTeacherShareModal();
+  });
+  document.getElementById('teacherCopyBtn').addEventListener('click', function(){
+    const input = document.getElementById('teacherShareUrlInput');
+    try{
+      input.select();
+      navigator.clipboard && navigator.clipboard.writeText(input.value);
+      const btn = document.getElementById('teacherCopyBtn');
+      const original = btn.textContent;
+      btn.textContent = '복사됨 ✓';
+      setTimeout(function(){ btn.textContent = original; }, 1500);
+    }catch(e){}
+  });
+
+  /* ================= 동료 선생님 미리보기 (정회원 게이팅) ================= */
+  let devIsMember = false; // 🔧 데모용 — 실제로는 Y클라우드 SSO 로그인 상태로 판단
+  function openTeacherPreview(){
+    document.getElementById('tpvDocTitle').textContent = previewItem ? previewItem.title : '';
+    closeTeacherShareModal();
+    renderTeacherPreview();
+    showScreen('teacher-view');
+  }
+  function renderTeacherPreview(){
+    const banner = document.getElementById('tpvBanner');
+    const downloadBtn = document.getElementById('tpvDownloadBtn');
+    const remixBtn = document.getElementById('tpvRemixBtn');
+    if(devIsMember){
+      banner.innerHTML = '<span>✅ 정회원으로 로그인된 상태예요. 다운로드·재생성 기능을 모두 이용할 수 있어요.</span>';
+      downloadBtn.classList.remove('locked');
+      remixBtn.classList.remove('locked');
+    } else {
+      banner.innerHTML =
+        '<span>🔒 미리보기는 누구나 볼 수 있지만, 다운로드·재생성 등 기능은 YBM 정회원만 이용할 수 있어요.</span>' +
+        '<button class="tpv-login-btn" onclick="alert(\'로그인 / 회원가입 페이지로 이동 (데모)\')">로그인 / 회원가입</button>';
+      downloadBtn.classList.add('locked');
+      remixBtn.classList.add('locked');
+    }
+  }
+  function tpvTryAction(kind){
+    if(!devIsMember){
+      alert('정회원만 이용할 수 있는 기능이에요. 로그인 후 다시 시도해 주세요. (데모)');
+      return;
+    }
+    alert((kind === 'download' ? '다운로드' : '이 자료로 새로 만들기') + ' 기능을 실행합니다. (데모)');
+  }
+  function devToggleMembership(isMember){
+    devIsMember = isMember;
+    document.querySelectorAll('.dev-btn[data-member]').forEach(function(b){
+      b.classList.toggle('active', (b.dataset.member === 'yes') === isMember);
+    });
+    if(document.getElementById('screen-teacher-view').classList.contains('active')){
+      renderTeacherPreview();
+    }
+  }
+  document.getElementById('copyBtn').addEventListener('click', function(){
+    const input = document.getElementById('shareUrlInput');
+    try{
+      input.select();
+      navigator.clipboard && navigator.clipboard.writeText(input.value);
+    }catch(e){}
+    const btn = this;
+    const original = btn.textContent;
+    btn.textContent = '복사됨 ✓';
+    btn.disabled = true;
+    setTimeout(()=>{ btn.textContent = original; btn.disabled = false; }, 1500);
+  });
+
+  function drawQR(el){
+    const size = 9;
+    let html = '<div style="display:grid;grid-template-columns:repeat(' + size + ',1fr);gap:2px;width:100%;height:100%;">';
+    let h = 42;
+    for (let i=0;i<size*size;i++){
+      h = (h*1103515245 + 12345) >>> 0;
+      const on = (h>>16) % 3 !== 0;
+      const corner = (i<3)||(i>=size&&i<size+3)||(i>=size*2&&i<size*2+3)||
+                     (i%size<3 && i<size*3)||(i%size>=size-3 && i<size*3)||
+                     (i>=size*(size-3) && i%size<3);
+      html += '<div style="background:' + ((corner||on)?'#222226':'transparent') + ';border-radius:1px;"></div>';
+    }
+    html += '</div>';
+    el.innerHTML = html;
+  }
+
+  /* ================= 학생 입장 화면 (1차: 링크 클릭 시 바로 열람) ================= */
+  function openStudentPreview(){
+    document.getElementById('studentDocTitle').textContent = previewItem ? previewItem.title : '';
+    closeShareModal();
+    showScreen('student');
+  }
+
+  /* ================= PDF 드래그 선택 (데모) ================= */
+  (function(){
+    const body = document.getElementById('ws-pdf-body');
+    const box = document.getElementById('ws-selection-box');
+    let dragging = false, startX = 0, startY = 0;
+    body.addEventListener('mousedown', function(e){
+      if(e.target !== body && !e.target.classList.contains('label')) return;
+      const rect = body.getBoundingClientRect();
+      startX = e.clientX - rect.left;
+      startY = e.clientY - rect.top;
+      dragging = true;
+      box.style.left = startX + 'px';
+      box.style.top = startY + 'px';
+      box.style.width = '0px';
+      box.style.height = '0px';
+    });
+    window.addEventListener('mousemove', function(e){
+      if(!dragging) return;
+      const rect = body.getBoundingClientRect();
+      const curX = Math.max(0, Math.min(e.clientX - rect.left, rect.width));
+      const curY = Math.max(0, Math.min(e.clientY - rect.top, rect.height));
+      box.style.left = Math.min(startX,curX) + 'px';
+      box.style.top = Math.min(startY,curY) + 'px';
+      box.style.width = Math.abs(curX-startX) + 'px';
+      box.style.height = Math.abs(curY-startY) + 'px';
+    });
+    window.addEventListener('mouseup', function(){ dragging = false; });
+  })();
+
+  /* ================= INIT ================= */
+  renderBookScreen();
+  renderList();
+  initLanding();
+</script>
+</body>
+</html>
