@@ -275,14 +275,14 @@ async function deck1(out) {
     ['성과', '2027년 예비 교사 회원 ○○명, 안내한 MOU 교대 ○○개교. 정회원 전환율은 2028년부터 봄', true],
   ]);
 
-  s = contentSlide(d, EB, '추진 배경', '회사가 교대와 MOU를 맺고 있지만, 사이트에는 예비 교사가 쓸 게 없다.', 3, T);
+  s = contentSlide(d, EB, '추진 배경', '회사가 교대와 MOU를 맺고 있지만 사이트에는 예비 교사가 쓸 게 없고, 경쟁사는 이미 예비 교사를 받고 있다.', 3, T);
   const cw = (CW - 0.6) / 3;
   card(s, C, { x: M, y: 2.25, w: cw, h: 3.0, n: 1, hi: true, title: 'MOU가 사이트로 안 이어짐',
     lines: ['전국 교대와 MOU를 맺고 있음', '예비 교사가 Y클라우드에서 쓸 수 있는 게 없음'] });
   card(s, C, { x: M + cw + 0.3, y: 2.25, w: cw, h: 3.0, n: 2, title: '개편안에는 카드 한 장뿐',
     lines: ['누구에게 무엇을 줄지, 2주 뒤엔 어떻게 할지 아직 정하지 않음'] });
-  card(s, C, { x: M + 2 * (cw + 0.3), y: 2.25, w: cw, h: 3.0, n: 3, title: '경쟁사 메인에도 없음',
-    lines: ['비바샘 초등 메인 화면에 예비·신규 교사 메뉴 없음', '2026년 12월 기준'] });
+  card(s, C, { x: M + 2 * (cw + 0.3), y: 2.25, w: cw, h: 3.0, n: 3, title: '경쟁사는 이미 받고 있음',
+    lines: ['비바샘은 예비교사 회원 유형이 있음', '2026년 12월 확인'] });
   s.addShape('roundRect', { x: M, y: 5.5, w: CW, h: 0.95, rectRadius: 0.08, fill: { color: C.background1 }, line: { color: C.accent6, width: 1 }, objectName: 'stat' });
   s.addText([{ text: '2,821', options: { fontSize: 32, bold: true, color: C.text2 } }, { text: ' 명', options: { fontSize: 18, bold: true, color: C.text2 } }],
     { isTextBox: true, x: M + 0.3, y: 5.5, w: 2.3, h: 0.95, valign: 'middle', margin: 0 });
