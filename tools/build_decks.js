@@ -1,0 +1,648 @@
+const pptxgen = require('pptxgenjs');
+const path = require('path');
+const { applyTheme } = require('/root/.claude/skills/synced/cbf5a545-041d-42b4-965f-e1d097390d1e_ed81d26c-4210-41b7-9d5c-d5116c037b3b/pptx/scripts/apply_theme.js');
+
+const REPO = '/home/user/ybm-v3-teacher-site-mockup';
+const LOGO_YBM = REPO + '/docs/ycloud_v3_2030/assets/logo-ybm.png';
+const LOGO_YC = REPO + '/docs/ycloud_v3_2030/assets/logo-ycloud.png';
+
+const THEME = {
+  name: 'Y클라우드',
+  headFontFace: 'Noto Sans KR',
+  bodyFontFace: 'Noto Sans KR',
+  colors: {
+    dk1: '222222', lt1: 'FFFFFF', dk2: '0B1F45', lt2: 'F3F5F9',
+    accent1: '0050B9', accent2: '006AFF', accent3: '003A8C', accent4: '7D7D7D',
+    accent5: 'E8F0FB', accent6: 'D5DAE3', hlink: '0050B9', folHlink: '003A8C',
+  },
+};
+
+const W = 13.333, M = 0.6, CW = W - 2 * M;
+
+function makeDeck() {
+  const pres = new pptxgen();
+  pres.layout = 'LAYOUT_WIDE';
+  pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
+  const C = pres.SchemeColor;
+  pres.defineSlideMaster({
+    title: 'COVER',
+    background: { color: C.background1 },
+    objects: [
+      { image: { path: LOGO_YBM, x: M, y: 0.55, w: 1.58, h: 0.3 } },
+      { image: { path: LOGO_YC, x: M + 1.85, y: 0.5, w: 1.48, h: 0.4 } },
+      { placeholder: { options: { name: 'eyebrow', type: 'body', x: M, y: 2.5, w: CW, h: 0.5, fontSize: 18, bold: true, color: C.accent1, margin: 0 }, text: '' } },
+      { placeholder: { options: { name: 'title', type: 'title', x: M, y: 3.0, w: CW, h: 1.1, fontSize: 44, bold: true, color: C.text2, margin: 0, valign: 'top', align: 'left' }, text: '' } },
+      { placeholder: { options: { name: 'sub', type: 'body', x: M, y: 4.2, w: CW, h: 0.6, fontSize: 22, color: C.text1, margin: 0 }, text: '' } },
+    ],
+  });
+  pres.defineSlideMaster({
+    title: 'CONTENT',
+    background: { color: C.background1 },
+    objects: [
+      { image: { path: LOGO_YC, x: M, y: 6.95, w: 0.93, h: 0.25 } },
+      { placeholder: { options: { name: 'eyebrow', type: 'body', x: M, y: 0.4, w: 8, h: 0.32, fontSize: 12, bold: true, color: C.accent1, margin: 0 }, text: '' } },
+      { placeholder: { options: { name: 'title', type: 'title', x: M, y: 0.72, w: CW, h: 0.62, fontSize: 30, bold: true, color: C.text2, margin: 0, valign: 'top', align: 'left' }, text: '' } },
+      { placeholder: { options: { name: 'sub', type: 'body', x: M, y: 1.38, w: CW, h: 0.45, fontSize: 16, color: C.text1, margin: 0 }, text: '' } },
+    ],
+  });
+  return { pres, C };
+}
+
+function contentSlide(d, eyebrow, title, sub, page, total) {
+  const s = d.pres.addSlide({ masterName: 'CONTENT' });
+  s.addText(eyebrow, { placeholder: 'eyebrow' });
+  s.addText(title, { placeholder: 'title' });
+  s.addText(sub, { placeholder: 'sub' });
+  s.addText(`${String(page).padStart(2, '0')} / ${String(total).padStart(2, '0')}`,
+    { isTextBox: true, x: W - M - 1.5, y: 6.93, w: 1.5, h: 0.3, fontSize: 11, color: d.C.accent4, align: 'right', margin: 0 });
+  return s;
+}
+
+function cover(d, eyebrow, title, sub) {
+  const s = d.pres.addSlide({ masterName: 'CONTENT' === '' ? '' : 'COVER' });
+  s.addText(eyebrow, { placeholder: 'eyebrow' });
+  s.addText(title, { placeholder: 'title' });
+  s.addText(sub, { placeholder: 'sub' });
+  return s;
+}
+
+function bullets(lines, C, size = 14) {
+  return lines.map((t, i) => ({
+    text: t,
+    options: { bullet: { indent: 14 }, fontSize: size, color: C.text1, paraSpaceAfter: 5, breakLine: i < lines.length - 1 },
+  }));
+}
+
+function numCircle(s, C, x, y, n, dark = true, name) {
+  s.addShape('ellipse', { x, y, w: 0.42, h: 0.42, fill: { color: dark ? C.text2 : C.accent1 }, line: { type: 'none' }, objectName: name });
+  s.addText(String(n), { isTextBox: true, x, y, w: 0.42, h: 0.42, fontSize: 14, bold: true, color: C.background1, align: 'center', valign: 'middle', margin: 0 });
+}
+
+function card(s, C, { x, y, w, h, n, title, lines, hi, name }) {
+  s.addShape('roundRect', { x, y, w, h, rectRadius: 0.08, fill: { color: hi ? C.accent5 : C.background2 },
+    line: hi ? { color: C.accent1, width: 1.5 } : { type: 'none' }, objectName: name });
+  numCircle(s, C, x + 0.3, y + 0.3, n, !hi);
+  s.addText(title, { isTextBox: true, x: x + 0.3, y: y + 0.85, w: w - 0.6, h: 0.5, fontSize: 19, bold: true, color: hi ? C.accent1 : C.text2, margin: 0, valign: 'top' });
+  s.addText(bullets(lines, C), { isTextBox: true, x: x + 0.3, y: y + 1.45, w: w - 0.6, h: h - 1.65, valign: 'top', margin: 0 });
+}
+
+function timeline(s, C, y0, cols, tag) {
+  const gap = 0.3, cw = (CW - gap * 3) / 4;
+  s.addShape('line', { x: M, y: y0 + 0.62, w: CW, h: 0, line: { color: C.accent6, width: 2 } });
+  cols.forEach((c, i) => {
+    const x = M + i * (cw + gap);
+    s.addText(c.q, { isTextBox: true, x, y: y0, w: cw, h: 0.4, fontSize: 18, bold: true, color: C.text2, margin: 0 });
+    s.addShape('ellipse', { x, y: y0 + 0.52, w: 0.2, h: 0.2, fill: { color: C.accent1 }, line: { type: 'none' } });
+    s.addText(bullets(c.items, C, 14), { isTextBox: true, x, y: y0 + 0.95, w: cw - 0.1, h: 2.4, valign: 'top', margin: 0 });
+  });
+  if (tag) {
+    const x = M + 3 * (cw + gap);
+    s.addShape('roundRect', { x, y: y0 + 2.55, w: cw, h: 0.62, rectRadius: 0.08, fill: { color: C.accent5 }, line: { color: C.accent1, width: 1 } });
+    s.addText(tag, { isTextBox: true, x: x + 0.15, y: y0 + 2.55, w: cw - 0.3, h: 0.62, fontSize: 13, bold: true, color: C.accent1, valign: 'middle', margin: 0 });
+  }
+}
+
+
+function kpiSlide(d, s, kpis, cols, collab) {
+  const C = d.C, LW = 7.4, gap = 0.3, top = 2.2, rowMode = cols === 1;
+  const rows = Math.ceil(kpis.length / cols), tw = (LW - gap * (cols - 1)) / cols, th = rowMode ? 1.15 : 1.75;
+  kpis.forEach((k, i) => {
+    const x = M + (i % cols) * (tw + gap), y = top + Math.floor(i / cols) * (th + gap);
+    s.addShape('roundRect', { x, y, w: tw, h: th, rectRadius: 0.08, fill: { color: k.hi ? C.accent5 : C.background2 },
+      line: k.hi ? { color: C.accent1, width: 1.5 } : { type: 'none' }, objectName: 'kpi' + (i + 1) });
+    const num = [{ text: k.num, options: { fontSize: 30, bold: true, color: k.hi ? C.accent1 : C.text2 } },
+                 { text: ' ' + k.unit, options: { fontSize: 18, bold: true, color: k.hi ? C.accent1 : C.text2 } }];
+    if (rowMode) {
+      s.addText(num, { isTextBox: true, x: x + 0.3, y, w: 2.4, h: th, valign: 'middle', margin: 0 });
+      s.addText(k.label, { isTextBox: true, x: x + 2.8, y, w: tw - 3.1, h: th, fontSize: 15, color: C.text1, valign: 'middle', margin: 0 });
+    } else {
+      s.addText(num, { isTextBox: true, x: x + 0.3, y: y + 0.25, w: tw - 0.6, h: 0.7, valign: 'middle', margin: 0 });
+      s.addText(k.label, { isTextBox: true, x: x + 0.3, y: y + 1.0, w: tw - 0.6, h: th - 1.15, fontSize: 14, color: C.text1, valign: 'top', margin: 0 });
+    }
+  });
+  const ah = rows * th + (rows - 1) * gap;
+  s.addText('가정: ○○', { isTextBox: true, x: M, y: top + ah + 0.15, w: LW, h: 0.3, fontSize: 12, color: C.accent4, margin: 0 });
+  const rx = M + LW + 0.4, rw = CW - LW - 0.4;
+  s.addShape('roundRect', { x: rx, y: top, w: rw, h: ah, rectRadius: 0.08, fill: { color: C.background2 }, line: { type: 'none' }, objectName: 'collab' });
+  const runs = [{ text: '협업 필요', options: { fontSize: 17, bold: true, color: C.text2, breakLine: true, paraSpaceAfter: 10 } }];
+  collab.forEach((c, i) => {
+    runs.push({ text: c[0], options: { fontSize: 15, bold: true, color: C.accent1, breakLine: true, paraSpaceAfter: 2 } });
+    runs.push({ text: c[1], options: { fontSize: 14, color: C.text1, breakLine: i < collab.length - 1, paraSpaceAfter: 10 } });
+  });
+  s.addText(runs, { isTextBox: true, x: rx + 0.3, y: top + 0.25, w: rw - 0.6, h: ah - 0.4, valign: 'top', margin: 0 });
+}
+
+const SHOT = REPO + '/docs/기획안_화면/';
+function screenSlide(d, s, img, ratio, notes, caption = '예시 화면 · 내용과 숫자는 예시') {
+  const C = d.C, iw = 8.5, ih = iw / ratio, iy = 2.15;
+  s.addShape('roundRect', { x: M, y: iy, w: iw, h: ih, rectRadius: 0.06, fill: { color: C.background2 }, line: { color: C.accent6, width: 1 }, objectName: 'screenFrame' });
+  s.addImage({ path: SHOT + img, x: M, y: iy, w: iw, h: ih, altText: '화면 예시', objectName: 'screen' });
+  s.addText(caption, { isTextBox: true, x: M, y: iy + ih + 0.08, w: iw, h: 0.28, fontSize: 11, color: C.accent4, margin: 0 });
+  const rx = M + iw + 0.4, rw = CW - iw - 0.4;
+  notes.forEach((n, i) => {
+    const y = iy + i * 1.3;
+    numCircle(s, C, rx, y, i + 1, false);
+    s.addText([{ text: n[0], options: { fontSize: 16, bold: true, color: C.text2, breakLine: true, paraSpaceAfter: 3 } },
+               { text: n[1], options: { fontSize: 14, color: C.text1 } }],
+      { isTextBox: true, x: rx + 0.55, y: y - 0.02, w: rw - 0.55, h: 1.15, valign: 'top', margin: 0 });
+  });
+}
+function flowRow(d, s, y, h, steps) {
+  const C = d.C, aw = 0.4, n = steps.length, w = (CW - aw * (n - 1)) / n;
+  steps.forEach((st, i) => {
+    const x = M + i * (w + aw);
+    s.addShape('roundRect', { x, y, w, h, rectRadius: 0.08, fill: { color: st.hi ? C.accent5 : C.background2 },
+      line: st.hi ? { color: C.accent1, width: 1.5 } : { type: 'none' }, objectName: 'flow' + (i + 1) });
+    const runs = [];
+    if (st.tag) runs.push({ text: st.tag, options: { fontSize: 12, bold: true, color: C.accent1, breakLine: true, paraSpaceAfter: 2 } });
+    runs.push({ text: st.title, options: { fontSize: 18, bold: true, color: st.hi ? C.accent1 : C.text2, breakLine: true, paraSpaceAfter: 6 } });
+    runs.push({ text: st.body, options: { fontSize: 14, color: C.text1 } });
+    s.addText(runs, { isTextBox: true, x: x + 0.25, y: y + 0.18, w: w - 0.5, h: h - 0.3, valign: 'top', margin: 0 });
+    if (i < n - 1) s.addText('›', { isTextBox: true, x: x + w, y, w: aw, h, fontSize: 28, color: C.accent4, align: 'center', valign: 'middle', margin: 0 });
+  });
+}
+function tileRow(d, s, y, h, label, tiles) {
+  const C = d.C, gap = 0.3, n = tiles.length, w = (CW - gap * (n - 1)) / n;
+  s.addText(label, { isTextBox: true, x: M, y, w: CW, h: 0.35, fontSize: 15, bold: true, color: C.text2, margin: 0 });
+  tiles.forEach((t, i) => {
+    const x = M + i * (w + gap), ty = y + 0.45;
+    s.addShape('roundRect', { x, y: ty, w, h, rectRadius: 0.08, fill: { color: C.background1 }, line: { color: C.accent6, width: 1 }, objectName: 'tile' + (i + 1) });
+    const tr = [{ text: t[0], options: { fontSize: 16, bold: true, color: C.accent1, breakLine: true, paraSpaceAfter: 4 } },
+               { text: t[1], options: { fontSize: 14, color: C.text1, breakLine: !!t[2], paraSpaceAfter: 8 } }];
+    if (t[2]) { tr.push({ text: 'AI  ', options: { fontSize: 13, bold: true, color: C.accent2 } }); tr.push({ text: t[2], options: { fontSize: 14, bold: true, color: C.text2 } }); }
+    s.addText(tr, { isTextBox: true, x: x + 0.22, y: ty + 0.15, w: w - 0.44, h: h - 0.25, valign: 'top', margin: 0 });
+  });
+}
+function peopleSlide(d, s, team, support, kpis, later, risks) {
+  const C = d.C, pw = (CW - 0.3) / 2, py = 2.05, ph = 1.8;
+  [['추진 인력 (4명)', team], ['필요한 지원', support]].forEach(([head, rows], k) => {
+    const x = M + k * (pw + 0.3);
+    s.addShape('roundRect', { x, y: py, w: pw, h: ph, rectRadius: 0.08, fill: { color: C.background2 }, line: { type: 'none' }, objectName: k ? 'support' : 'team' });
+    const runs = [{ text: head, options: { fontSize: 16, bold: true, color: C.text2, breakLine: true, paraSpaceAfter: 6 } }];
+    rows.forEach((r, i) => {
+      runs.push({ text: r[0] + '   ', options: { fontSize: 14, bold: true, color: C.accent1 } });
+      runs.push({ text: r[1], options: { fontSize: 14, color: C.text1, breakLine: i < rows.length - 1, paraSpaceAfter: 4 } });
+    });
+    s.addText(runs, { isTextBox: true, x: x + 0.3, y: py + 0.17, w: pw - 0.6, h: ph - 0.25, valign: 'top', margin: 0 });
+  });
+  const ky = py + ph + 0.18;
+  s.addText(typeof later === 'string' ? '결과 지표 (2027 목표) · 분기별 산출물은 9장' : '결과 지표 (2027 목표)', { isTextBox: true, x: M, y: ky, w: CW, h: 0.32, fontSize: 15, bold: true, color: C.text2, margin: 0 });
+  const gap = 0.3, n = kpis.length, tw = (CW - gap * (n - 1)) / n, ty = ky + 0.38, th = 1.12;
+  kpis.forEach((k, i) => {
+    const x = M + i * (tw + gap);
+    s.addShape('roundRect', { x, y: ty, w: tw, h: th, rectRadius: 0.08, fill: { color: k.hi ? C.accent5 : C.background1 },
+      line: k.hi ? { color: C.accent1, width: 1.5 } : { color: C.accent6, width: 1 }, objectName: 'kpi' + (i + 1) });
+    s.addText([{ text: k.num, options: { fontSize: 26, bold: true, color: k.hi ? C.accent1 : C.text2 } },
+               { text: ' ' + k.unit, options: { fontSize: 16, bold: true, color: k.hi ? C.accent1 : C.text2 } }],
+      { isTextBox: true, x: x + 0.25, y: ty + 0.08, w: tw - 0.5, h: 0.5, valign: 'middle', margin: 0 });
+    s.addText(k.label, { isTextBox: true, x: x + 0.25, y: ty + 0.6, w: tw - 0.5, h: th - 0.65, fontSize: 14, color: C.text1, valign: 'top', margin: 0 });
+  });
+  const ly = ty + th + 0.08;
+  s.addText((later ? later + '   ·   ' : '') + '가정: ○○', { isTextBox: true, x: M, y: ly, w: CW, h: 0.28, fontSize: 12, color: C.accent4, margin: 0 });
+  const ry = ly + 0.36, rh = 0.74;
+  s.addShape('roundRect', { x: M, y: ry, w: CW, h: rh, rectRadius: 0.08, fill: { color: C.background1 }, line: { color: C.accent6, width: 1 }, objectName: 'risk' });
+  s.addText('위험 · 대응', { isTextBox: true, x: M + 0.25, y: ry, w: 1.5, h: rh, fontSize: 14, bold: true, color: C.text2, valign: 'middle', margin: 0 });
+  const rr = [];
+  risks.forEach((r, i) => {
+    rr.push({ text: r[0], options: { fontSize: 13, color: C.text1 } });
+    rr.push({ text: '  →  ' + r[1], options: { fontSize: 13, bold: true, color: C.accent1, breakLine: i < risks.length - 1 } });
+  });
+  s.addText(rr, { isTextBox: true, x: M + 1.75, y: ry, w: CW - 2.0, h: rh, valign: 'middle', margin: 0 });
+}
+
+function summarySlide(d, s, rows) {
+  const C = d.C, y0 = 2.1, rh = 0.86, lw = 1.6;
+  rows.forEach((r, i) => {
+    const y = y0 + i * rh, hi = !!r[2];
+    s.addShape('roundRect', { x: M, y: y + 0.04, w: CW, h: rh - 0.12, rectRadius: 0.08, fill: { color: hi ? C.accent5 : C.background2 },
+      line: hi ? { color: C.accent1, width: 1.5 } : { type: 'none' }, objectName: 'sum' + (i + 1) });
+    s.addText(r[0], { isTextBox: true, x: M + 0.3, y: y + 0.04, w: lw, h: rh - 0.12, fontSize: 17, bold: true, color: hi ? C.accent1 : C.text2, valign: 'middle', margin: 0 });
+    s.addText(r[1], { isTextBox: true, x: M + 0.3 + lw, y: y + 0.04, w: CW - lw - 0.6, h: rh - 0.12, fontSize: 15, color: C.text1, valign: 'middle', margin: 0 });
+  });
+}
+function decisionSlide(d, s, items) {
+  const C = d.C, y0 = 2.15, rh = 1.3;
+  items.forEach((it, i) => {
+    const y = y0 + i * (rh + 0.22);
+    s.addShape('roundRect', { x: M, y, w: CW, h: rh, rectRadius: 0.08, fill: { color: i === 0 ? C.accent5 : C.background2 },
+      line: i === 0 ? { color: C.accent1, width: 1.5 } : { type: 'none' }, objectName: 'ask' + (i + 1) });
+    s.addShape('ellipse', { x: M + 0.35, y: y + rh / 2 - 0.3, w: 0.6, h: 0.6, fill: { color: i === 0 ? C.accent1 : C.text2 }, line: { type: 'none' } });
+    s.addText(String(i + 1), { isTextBox: true, x: M + 0.35, y: y + rh / 2 - 0.3, w: 0.6, h: 0.6, fontSize: 20, bold: true, color: C.background1, align: 'center', valign: 'middle', margin: 0 });
+    s.addText([{ text: it[0], options: { fontSize: 20, bold: true, color: i === 0 ? C.accent1 : C.text2, breakLine: true, paraSpaceAfter: 4 } },
+               { text: it[1], options: { fontSize: 15, color: C.text1 } }],
+      { isTextBox: true, x: M + 1.25, y, w: CW - 1.6, h: rh, valign: 'middle', margin: 0 });
+  });
+}
+
+function promiseSlide(d, s, qs) {
+  const C = d.C, gap = 0.3, w = (CW - gap * 3) / 4, y = 2.15, h = 3.1;
+  qs.forEach((q, i) => {
+    const x = M + i * (w + gap);
+    s.addShape('roundRect', { x, y, w, h, rectRadius: 0.08, fill: { color: C.background2 }, line: { type: 'none' }, objectName: 'q' + (i + 1) });
+    s.addText(`${i + 1}분기`, { isTextBox: true, x: x + 0.3, y: y + 0.25, w: w - 0.6, h: 0.4, fontSize: 16, bold: true, color: C.accent1, margin: 0 });
+    s.addText(q[0], { isTextBox: true, x: x + 0.3, y: y + 0.7, w: w - 0.6, h: 1.0, fontSize: 20, bold: true, color: C.text2, valign: 'top', margin: 0 });
+    s.addShape('line', { x: x + 0.3, y: y + 1.85, w: w - 0.6, h: 0, line: { color: C.accent6, width: 1 } });
+    s.addText([{ text: '확인 기준', options: { fontSize: 12, bold: true, color: C.accent4, breakLine: true, paraSpaceAfter: 4 } },
+               { text: q[1], options: { fontSize: 14, color: C.text1 } }],
+      { isTextBox: true, x: x + 0.3, y: y + 2.0, w: w - 0.6, h: h - 2.15, valign: 'top', margin: 0 });
+    if (i < 3) s.addText('›', { isTextBox: true, x: x + w, y, w: gap, h, fontSize: 24, color: C.accent4, align: 'center', valign: 'middle', margin: 0 });
+  });
+}
+
+async function deck1(out) {
+  const d = makeDeck(); const { C } = d; const EB = '2027 신규 사업계획서 · 첫 2주 완성팩 확장'; const T = 9;
+  cover(d, '2027 신규 사업계획서', '첫 2주 완성팩 확장', '예비 교사부터 발령 후 첫 1년까지');
+
+  let s = contentSlide(d, EB, '요약', "2030 개편안의 '첫 2주 완성팩'을 예비 교사부터 발령 1년 차까지 잇는 서비스로 키운다.", 2, T);
+  summarySlide(d, s, [
+    ['무엇을', '예비 교사 회원 신설 · 첫 2주 완성팩 상세화 · 첫 1년 로드맵'],
+    ['왜', '개편안에는 진입점만 있고, 교대 MOU도 사이트로 이어지지 않음 · 경쟁사도 비어 있음'],
+    ['언제', '2027년 준비 · 예비 교사 회원 2분기 오픈 · 완성팩과 로드맵은 2028년 3월 발령 교사부터'],
+    ['누가', '스쿨서비스 파트 4명 · MOU 담당 부서, 회원 정책 담당, 편집국, 개발 지원'],
+    ['성과', '2027년 예비 교사 회원 ○○명, MOU 교대 ○○개교 · 2028년부터 정회원 전환율 ○○%', true],
+  ]);
+
+  s = contentSlide(d, EB, '추진 배경', '개편안에는 진입점만 있고, 회사가 맺은 교대 MOU도 사이트 서비스로 이어지지 않는다.', 3, T);
+  const cw = (CW - 0.6) / 3;
+  card(s, C, { x: M, y: 2.25, w: cw, h: 3.0, n: 1, hi: true, title: '개편안에 진입점만 있음',
+    lines: ["개편 목업에는 '첫 2주 완성팩' 카드만 있음", '대상 확인 방법, 구성, 2주 이후 흐름은 상세 기획 필요'] });
+  card(s, C, { x: M + cw + 0.3, y: 2.25, w: cw, h: 3.0, n: 2, title: '교대 MOU 연계 없음',
+    lines: ['전국 교대와 MOU 체결', '예비 교사가 Y클라우드에서 쓸 수 있는 서비스 없음'] });
+  card(s, C, { x: M + 2 * (cw + 0.3), y: 2.25, w: cw, h: 3.0, n: 3, title: '경쟁사도 비어 있음',
+    lines: ['비바샘 초등에 예비·신규 교사 전용 서비스와 회원 유형 없음', '2026년 12월 메인 화면 기준'] });
+  s.addShape('roundRect', { x: M, y: 5.5, w: CW, h: 0.95, rectRadius: 0.08, fill: { color: C.background1 }, line: { color: C.accent6, width: 1 }, objectName: 'stat' });
+  s.addText([{ text: '2,821', options: { fontSize: 32, bold: true, color: C.text2 } }, { text: ' 명', options: { fontSize: 18, bold: true, color: C.text2 } }],
+    { isTextBox: true, x: M + 0.3, y: 5.5, w: 2.3, h: 0.95, valign: 'middle', margin: 0 });
+  s.addText([{ text: '2027학년도 공립 초등교사 선발 예정 인원', options: { fontSize: 15, bold: true, color: C.text1, breakLine: true, paraSpaceAfter: 2 } },
+             { text: '교육부 사전 예고 집계(2026.8) · 해마다 이 규모의 신규 교사가 첫 학교를 시작함', options: { fontSize: 12, color: C.accent4 } }],
+    { isTextBox: true, x: M + 2.7, y: 5.5, w: CW - 3.0, h: 0.95, valign: 'middle', margin: 0 });
+
+  s = contentSlide(d, EB, '서비스 구성', '교대 재학 때부터 첫 1년까지 한 흐름으로 잇고, 중심은 첫 2주 완성팩이다.', 4, T);
+  const cols = [
+    { w: 3.45, tag: '새로 추가', title: '① 예비 교사 회원', who: '교대 재학생, 임용 준비생',
+      lines: ['학생 인증으로 가입하는 준회원', 'YBM 교과서 기반 수업 지도안', '수업 실연 준비 자료, 교생 실습 자료 묶음', 'MOU 교대에 우선 안내'] },
+    { w: 4.3, tag: '개편안 상세화', title: '② 첫 2주 완성팩', who: '발령·전입 교사', hi: true,
+      lines: ['담당 교과서 첫 단원 차시 요약', '진단평가 초안, 단원 자료 한 번에 제공', 'AI 평어 도우미 미리 보기(7월 오픈)', '예비 교사 회원은 정회원 전환 때 바로 받음', '준회원 때 저장한 자료 유지'] },
+    { w: 3.45, tag: '개편안 확장', title: '③ 첫 1년 로드맵', who: '발령 1년 차 교사',
+      lines: ['완성팩 이후 학기 말까지', '시기별 할 일과 자료 안내', '7월엔 AI 평어 도우미 연결', '기존 자료를 다시 엮어 구성'] },
+  ];
+  let x = M; const y = 2.2, h = 3.55, aw = (CW - cols.reduce((a, c) => a + c.w, 0)) / 2;
+  cols.forEach((c, i) => {
+    s.addShape('roundRect', { x, y, w: c.w, h, rectRadius: 0.08, fill: { color: c.hi ? C.accent5 : C.background2 },
+      line: c.hi ? { color: C.accent1, width: 1.5 } : { type: 'none' }, objectName: 'step' + (i + 1) });
+    s.addText([
+      { text: c.tag, options: { fontSize: 12, bold: true, color: C.accent1, breakLine: true, paraSpaceAfter: 4 } },
+      { text: c.title, options: { fontSize: 20, bold: true, color: c.hi ? C.accent1 : C.text2, breakLine: true, paraSpaceAfter: 2 } },
+      { text: c.who, options: { fontSize: 13, color: C.accent4 } },
+    ], { isTextBox: true, x: x + 0.3, y: y + 0.25, w: c.w - 0.6, h: 1.1, valign: 'top', margin: 0 });
+    s.addText(bullets(c.lines, C), { isTextBox: true, x: x + 0.3, y: y + 1.45, w: c.w - 0.6, h: h - 1.6, valign: 'top', margin: 0 });
+    x += c.w;
+    if (i < 2) { s.addText('›', { isTextBox: true, x, y: y + h / 2 - 0.4, w: aw, h: 0.8, fontSize: 36, color: C.accent4, align: 'center', valign: 'middle', margin: 0 }); x += aw; }
+  });
+  s.addText([
+    { text: '범위   ', options: { bold: true, color: C.text2 } },
+    { text: '2027년은 초등 우선 · 중등(사범대 예비 교사)은 2028년에 검토', options: { color: C.text1, breakLine: true, paraSpaceAfter: 6 } },
+    { text: '상세 기획에서 정할 것   ', options: { bold: true, color: C.text2 } },
+    { text: '신규·전입 교사 확인 방법 · 완성팩 구성 기준과 AI 평어 시범 교과 · 로드맵 시기 구분', options: { color: C.text1 } },
+  ], { isTextBox: true, x: M, y: 5.9, w: CW, h: 0.8, fontSize: 14, margin: 0, valign: 'top' });
+
+
+  s = contentSlide(d, EB, '화면 예시', '발령 1년 차 교사는 내 홈에서 완성팩과 1년 로드맵을 한 번에 본다.', 5, T);
+  screenSlide(d, s, 'screen_first2weeks.png', 3200 / 1430, [
+    ['저장 자료 이어 받기', '예비 교사 때 저장한 자료가 정회원 계정으로 그대로 옮겨짐'],
+    ['첫 2주 완성팩', '담당 교과서 기준 자료 4가지 · 받은 자료는 진행 막대로 표시'],
+    ['첫 1년 로드맵', '지금 시기를 강조하고 다음 달 할 일과 자료를 미리 안내'],
+  ]);
+
+  s = contentSlide(d, EB, 'DX · 데이터 활용', '교대 MOU를 온라인 서비스로 옮기고, 가입부터 1년 차까지 이용 데이터를 한 줄로 잇는다.', 6, T);
+  flowRow(d, s, 2.15, 1.6, [
+    { tag: '예비 교사', title: '가입 · 저장', body: '가입 교대와 학년, 저장한 자료' },
+    { tag: '정회원 전환', title: '발령', body: '전환 시점, 발령 학교급과 담당 교과' },
+    { tag: '발령 1년 차', title: '이용', body: '완성팩·로드맵 이용 기록', hi: true },
+  ]);
+  tileRow(d, s, 4.05, 1.55, '이렇게 씁니다', [
+    ['완성팩 구성 개선', '실제로 많이 쓴 자료를 기준으로 다음 해 구성'],
+    ['로드맵 시기 조정', '이용이 몰리는 시기에 맞춰 안내 시점 조정'],
+    ['MOU 성과 확인', '교대별 가입·전환 현황을 MOU 담당 부서와 공유'],
+    ['신규 교사 이해', '1년 차 교사가 언제 무엇을 찾는지 데이터로 확인'],
+  ]);
+  s.addText('개인정보 수집·이용 동의 범위 안에서 활용', { isTextBox: true, x: M, y: 6.15, w: CW, h: 0.28, fontSize: 12, color: d.C.accent4, margin: 0 });
+  s = contentSlide(d, EB, '추진 일정 (2027)', '1분기에 대상과 방식을 정하고, 2분기 예비 교사 회원부터 연다.', 7, T);
+  timeline(s, C, 2.3, [
+    { q: '1분기', items: ['MOU 담당 부서와 교대 연계 방식 협의', '예비 교사 인증 방식 결정', '신규·전입 교사를 알아보는 방법 결정'] },
+    { q: '2분기', items: ['예비 교사 회원 오픈', 'MOU 교대 대상 안내', '완성팩 구성 기준 확정'] },
+    { q: '3분기', items: ['완성팩 자료 구성', 'AI 평어 시범 교과 1개 베타', '로드맵 시기별 자료 목록 작성'] },
+    { q: '4분기', items: ['정회원 전환 절차 오픈', '완성팩·로드맵 오픈 준비'] },
+  ], '2028년 3월 발령 교사부터 적용');
+
+  s = contentSlide(d, EB, '추진 인력 · 성과 지표', '예비 교사 때 가입한 교사가 발령 후에도 Y클라우드를 기본 사이트로 쓰게 한다.', 8, T);
+  peopleSlide(d, s, [
+    ['파트장', '서비스 기획, 화면 설계, 부서 협업 조율'],
+    ['파트원 3명', '완성팩·로드맵 자료 큐레이션, 예비 교사 회원 운영, MOU 교대 안내'],
+    ['예산', '○○'],
+  ], [
+    ['MOU 담당 부서', '교대별 안내 창구, 교내 홍보'],
+    ['회원 정책 담당', '준회원 신설, 인증 방식'],
+    ['편집국', '완성팩 자료 구성, AI 평어 문구 검수'],
+    ['개발', '준회원 가입·전환, 완성팩·로드맵 화면, AI 평어'],
+  ], [
+    { num: '○○', unit: '명', label: '예비 교사 회원 가입 수', hi: true },
+    { num: '○○', unit: '개교', label: '가입 안내를 진행한 MOU 교대 수' },
+    { num: '○○', unit: '건', label: '예비 교사 회원 1인당 자료 내려받기 수' },
+  ], '2028년부터 보는 지표: 예비 교사 회원의 정회원 전환율 ○○% · 발령 1년 차 교사의 월 이용률 ○○%', [
+    ['예비 교사 준회원 신설(교대생 개인정보)', '회원 정책·법무 검토 결과에 따라 범위 조정'],
+    ['4명이 맡기에 넓은 범위', '2027년은 예비 교사 회원·완성팩 중심, AI 평어는 시범 교과 1개'],
+  ]);
+
+  s = contentSlide(d, EB, '2027 분기별 목표', '분기마다 내놓을 결과물을 정해 두고, 한 해를 스스로 점검한다.', 9, T);
+  promiseSlide(d, s, [
+    ['예비 교사 인증 방식 확정', '회원 정책·법무 검토를 마치고 방식을 문서로 정리'],
+    ['예비 교사 회원 오픈', 'MOU 교대에 가입 안내 시작'],
+    ['완성팩 자료 구성 완료', '초등 완성팩 자료와 AI 평어 시범 교과 베타 준비'],
+    ['정회원 전환 절차 오픈', '2028년 3월 발령 교사에게 완성팩·로드맵 제공 준비 완료'],
+  ]);
+
+  await d.pres.writeFile({ fileName: out });
+  await applyTheme(out, THEME);
+}
+
+async function deck2(out) {
+  const d = makeDeck(); const { C } = d; const EB = '기획안 ② 사이트 운영 AX 전환'; const T = 9;
+  cover(d, '2027 기획안 ②', '사이트 운영 AX 전환', '기록이 쌓이는 운영에서 자동화까지');
+
+  let s = contentSlide(d, EB, '요약', '기억에 기대던 사이트 운영을 기록과 데이터로 바꾸고, AI로 반복 업무를 자동화한다.', 2, T);
+  summarySlide(d, s, [
+    ['무엇을', '업데이트 로그와 안내 누락 관리 · 업무 요청 일원화 · 월간 운영 리뷰 · 사이트 변경 자동 감지'],
+    ['왜', '업데이트 안내가 빠지고, 무엇을 자동화할지 판단할 기록이 없음'],
+    ['언제', '상반기 기록 체계 · 하반기 AI 분석과 자동화 시범'],
+    ['누가', '스쿨서비스 파트 4명, 매주 2시간 자동화 시간 · 타 부서와 개발사 협조'],
+    ['성과', '안내 누락 건수 1분기 기준선 대비 ○○% 감소 · 자동화로 바꾼 반복 업무 ○○건', true],
+  ]);
+
+  s = contentSlide(d, EB, '추진 배경', '기억에 기대는 운영이라 업데이트 안내가 빠지고, 자동화할 근거도 쌓이지 않는다.', 3, T);
+  const cw = (CW - 0.3) / 2, ch = 2.0;
+  const items = [
+    { title: '자동화가 일에 밀림', lines: ['사이트 운영을 AI로 자동화할 수 있지만 당장의 일에 밀려 진행되지 않음'] },
+    { title: '업데이트 안내 누락', hi: true, lines: ['개별 페이지별 업데이트 안내 부족', '교사는 바뀐 자료를 모르고 쓰거나 따로 문의함', '타 부서도 업데이트 내역을 알기 어려움'] },
+    { title: '기존 도구의 빈자리', lines: ['안내 자동추천 엑셀과 AI Assistant는 안내 방법만 다룸', '누가 알아채고 발행을 챙기는지는 비어 있음'] },
+    { title: '자동화 근거 없음', lines: ['얼마나 자주, 몇 주째, 누가 반복하는지 이력이 없음'] },
+  ];
+  items.forEach((it, i) => {
+    const x = M + (i % 2) * (cw + 0.3), y = 2.2 + Math.floor(i / 2) * (ch + 0.3);
+    s.addShape('roundRect', { x, y, w: cw, h: ch, rectRadius: 0.08, fill: { color: it.hi ? C.accent5 : C.background2 },
+      line: it.hi ? { color: C.accent1, width: 1.5 } : { type: 'none' }, objectName: 'issue' + (i + 1) });
+    numCircle(s, C, x + 0.3, y + 0.3, i + 1, !it.hi);
+    s.addText(it.title, { isTextBox: true, x: x + 0.9, y: y + 0.28, w: cw - 1.2, h: 0.46, fontSize: 19, bold: true, color: it.hi ? C.accent1 : C.text2, margin: 0, valign: 'middle' });
+    s.addText(bullets(it.lines, C), { isTextBox: true, x: x + 0.9, y: y + 0.9, w: cw - 1.2, h: ch - 1.05, valign: 'top', margin: 0 });
+  });
+
+  s = contentSlide(d, EB, '추진 과제', '업데이트 안내 누락을 첫 과제로 풀고, 쌓인 기록으로 자동화 후보를 찾는다.', 4, T);
+  s.addShape('roundRect', { x: M, y: 2.05, w: CW, h: 0.5, rectRadius: 0.08, fill: { color: C.background2 }, line: { type: 'none' } });
+  s.addText([
+    { text: '지금까지 한 일 (2026.11)   ', options: { bold: true, color: C.text2 } },
+    { text: '파트 페이지 배포(11/10), 파트원 기록이 시트에 쌓이기 시작 · 기록 원칙 확정(덮어쓰지 않고 쌓기)', options: { color: C.text1 } },
+  ], { isTextBox: true, x: M + 0.25, y: 2.05, w: CW - 0.5, h: 0.5, fontSize: 14, valign: 'middle', margin: 0 });
+  const tasks = [
+    ['00', '매주 자동화 시간 고정', '주 1회 2시간 · 다른 과제의 전제'],
+    ['01', '관리할 페이지 목록', '페이지 20~30개의 담당·URL · 등급별 안내 범위와 발행 점검 담당'],
+    ['02', '업데이트 로그 · 안내 누락 표시', "'페이지 대장'·'업데이트 로그' 탭 추가 · 누락 자동 표시, 안내 문구는 AI가 초안"],
+    ['03', '타 부서 공유 화면', '로그의 공개 칸만 보기 전용 파일로 자동 공개'],
+    ['04', '업무 요청 페이지', '타 부서 요청을 한곳에서 받기 · 기존 테스트 버전(Ops Desk) 이어 가기'],
+    ['05', '핵심 지표 · 월간 운영 리뷰', '쌓인 기록을 AI로 분석해 반복 업무와 자동화 후보 정리'],
+    ['06', '사이트 변경 자동 감지', "변경을 알아채 로그에 '미확인' 자동 생성 · 로그인 없는 페이지부터"],
+  ];
+  const ry = 2.75, rh = 0.5;
+  s.addShape('roundRect', { x: M, y: ry + rh - 0.02, w: CW, h: rh * 2 + 0.04, rectRadius: 0.06, fill: { color: C.accent5 }, line: { color: C.accent1, width: 1 }, objectName: 'firstTask' });
+  tasks.forEach((t, i) => {
+    const y = ry + i * rh, hi = i === 1 || i === 2;
+    if (!hi && i > 0 && i !== 3) s.addShape('line', { x: M, y, w: CW, h: 0, line: { color: C.accent6, width: 0.75 } });
+    s.addText(t[0], { isTextBox: true, x: M + 0.2, y, w: 0.6, h: rh, fontSize: 15, bold: true, color: hi ? C.accent1 : C.accent4, valign: 'middle', margin: 0 });
+    s.addText(t[1], { isTextBox: true, x: M + 0.85, y, w: 3.7, h: rh, fontSize: 15, bold: true, color: hi ? C.accent1 : C.text2, valign: 'middle', margin: 0 });
+    s.addText(t[2], { isTextBox: true, x: M + 4.6, y, w: CW - 4.8, h: rh, fontSize: 14, color: C.text1, valign: 'middle', margin: 0 });
+  });
+  s.addText([
+    { text: '뒤로 미룬 과제   ', options: { bold: true, color: C.accent4 } },
+    { text: '자료 오류 대응 절차 · 만료 일정·장애 대응 정리 · 학사일정 맞춤 이벤트 자동 기획 · 업무 분담 점검', options: { color: C.accent4 } },
+  ], { isTextBox: true, x: M, y: 6.4, w: CW, h: 0.35, fontSize: 12, margin: 0, valign: 'middle' });
+
+
+  s = contentSlide(d, EB, '화면 예시', '업데이트 로그에서 안내 누락과 자동 감지된 변경을 바로 찾아 처리한다.', 5, T);
+  screenSlide(d, s, 'screen_updatelog.png', 3200 / 1360, [
+    ['한눈에 보는 현황', '안내 누락과 확인 전 변경 건수를 맨 위에 표시'],
+    ['안내 누락 바로 처리', '누락된 줄은 색으로 구분, AI 안내 문구 작성으로 연결'],
+    ['자동 감지', "감지된 변경은 '확인 전'으로 쌓이고 AI가 등급을 1차 판단"],
+  ], '파트 페이지 예시 화면 · 데이터는 구글 시트에 쌓임 · 내용과 숫자는 예시');
+
+  s = contentSlide(d, EB, 'DX · 데이터 활용', '기억에 기대던 운영을 기록과 데이터로 바꾸고, 데이터로 자동화할 업무를 고른다.', 6, T);
+  flowRow(d, s, 2.15, 1.6, [
+    { tag: '지금', title: '기억', body: '담당자 기억에 기대 안내가 빠짐' },
+    { tag: '1~2분기', title: '기록', body: '업무·업데이트·요청을 시트에 쌓음' },
+    { tag: '3분기', title: '데이터', body: '반복 빈도와 누락 건수를 월간 리뷰로 봄', hi: true },
+    { tag: '4분기~', title: '자동화', body: '반복 업무와 변경 감지 AI 자동화' },
+  ]);
+  tileRow(d, s, 4.0, 1.95, '쌓는 데이터와 AI 활용', [
+    ['업무 기록', '업무별 반복 주기와 담당', '반복 업무를 찾아 자동화 후보 제안'],
+    ['업데이트 로그', '페이지별 변경 내용, 등급, 안내 여부', '안내 문구 초안 작성'],
+    ['업무 요청 기록', '부서별 요청 내용과 처리 현황', '요청 분류·담당 배정'],
+    ['변경 감지 기록', '자동 감지된 변경과 확인 결과', '변경 등급 1차 판단'],
+  ]);
+  s = contentSlide(d, EB, '추진 일정 (2027)', '상반기에 기록 체계를 만들고, 하반기에 쌓인 기록으로 자동화를 시작한다.', 7, T);
+  timeline(s, C, 2.15, [
+    { q: '1분기', items: ['매주 자동화 시간 운영', '관리할 페이지 목록', '업데이트 로그·안내 누락 표시'] },
+    { q: '2분기', items: ['타 부서 공유 화면', '업무 요청 페이지', '개발사에 변경 이력 전송 요청'] },
+    { q: '3분기', items: ['월간 운영 리뷰 시작', '반복 업무 AI 분석', '공개 페이지 자동 감지 시범'] },
+    { q: '4분기', items: ['개발사 연동 범위 확정', '자동화 후보 중 시범 업무 적용'] },
+  ]);
+  s.addText('사이트 변경 자동 감지 순서', { isTextBox: true, x: M, y: 5.0, w: CW, h: 0.35, fontSize: 14, bold: true, color: C.text2, margin: 0 });
+  const steps = ['로그인 없이 보이는 페이지부터 Apps Script로 비교', '로그인 뒤 페이지는 개발사에 변경 이력 전송 요청', '1·2로 안 되는 중요 페이지만 AI로 브라우저 순회'];
+  const sw = (CW - 2 * 0.5) / 3;
+  steps.forEach((t, i) => {
+    const x = M + i * (sw + 0.5);
+    s.addShape('roundRect', { x, y: 5.45, w: sw, h: 0.8, rectRadius: 0.08, fill: { color: C.background2 }, line: { type: 'none' }, objectName: 'detect' + (i + 1) });
+    s.addText([{ text: `${i + 1}  `, options: { bold: true, color: C.accent1 } }, { text: t, options: { color: C.text1 } }],
+      { isTextBox: true, x: x + 0.2, y: 5.45, w: sw - 0.4, h: 0.8, fontSize: 14, valign: 'middle', margin: 0 });
+    if (i < 2) s.addText('›', { isTextBox: true, x: x + sw, y: 5.45, w: 0.5, h: 0.8, fontSize: 28, color: C.accent4, align: 'center', valign: 'middle', margin: 0 });
+  });
+
+  s = contentSlide(d, EB, '추진 인력 · 성과 지표', '업데이트 안내 누락을 줄이고, 반복 업무를 자동화로 바꾼다.', 8, T);
+  peopleSlide(d, s, [
+    ['파트장', '과제 설계, 자동화 도구 제작, 월간 운영 리뷰'],
+    ['파트원 3명', '업무 기록·업데이트 로그 작성, 자동화 시간 참여'],
+    ['예산', '○○'],
+  ], [
+    ['타 부서', '공유 화면 이용, 업무 요청 페이지로 창구 통일'],
+    ['개발사', '변경 이력 전송(API) 검토'],
+  ], [
+    { num: '○○', unit: '% 감소', label: '안내 누락 건수(1분기 기준선 대비)', hi: true },
+    { num: '○○', unit: '%', label: '관리 페이지 중 업데이트 로그 기록률' },
+    { num: '○○', unit: '건', label: '자동화로 바꾼 반복 업무 수' },
+  ], null, [
+    ['로그인 뒤 페이지는 Apps Script로 감지가 어려움', '로그인 없는 페이지로 시범, 개발사 요청을 2분기로 앞당김'],
+    ['기록을 시작하면 숨은 누락이 드러나 처음엔 건수가 늘어남', '1분기 측정값을 기준선으로 삼음'],
+  ]);
+
+  s = contentSlide(d, EB, '2027 분기별 약속', '분기마다 내놓을 결과물을 정해 두고, 한 해를 스스로 점검한다.', 9, T);
+  promiseSlide(d, s, [
+    ['페이지 대장 · 업데이트 로그 운영', '관리 페이지 20~30개 등록, 안내 누락 기준선 측정'],
+    ['업무 요청 페이지 오픈', '타 부서 요청을 페이지로 받기 시작'],
+    ['첫 월간 운영 리뷰', '반복 업무 AI 분석 결과와 자동화 후보 목록'],
+    ['자동화 시범 업무 1건 적용', '적용 전후 처리 시간 비교'],
+  ]);
+
+  await d.pres.writeFile({ fileName: out });
+  await applyTheme(out, THEME);
+}
+
+function workCards(d, s, works) {
+  const C = d.C, w = (CW - 0.3) / 2, h = 2.05;
+  works.forEach((k, i) => {
+    const x = M + (i % 2) * (w + 0.3), y = 2.1 + Math.floor(i / 2) * (h + 0.25);
+    s.addShape('roundRect', { x, y, w, h, rectRadius: 0.08, fill: { color: k.hi ? C.accent5 : C.background2 },
+      line: k.hi ? { color: C.accent1, width: 1.5 } : { type: 'none' }, objectName: 'work' + (i + 1) });
+    numCircle(s, C, x + 0.3, y + 0.25, i + 1, !k.hi);
+    s.addText(k.title, { isTextBox: true, x: x + 0.85, y: y + 0.22, w: w - 1.1, h: 0.48, fontSize: 18, bold: true, color: k.hi ? C.accent1 : C.text2, valign: 'middle', margin: 0 });
+    s.addText([{ text: '목표  ', options: { fontSize: 13, bold: true, color: C.accent1 } }, { text: k.goal, options: { fontSize: 14, bold: true, color: C.text1 } }],
+      { isTextBox: true, x: x + 0.85, y: y + 0.72, w: w - 1.1, h: 0.34, valign: 'middle', margin: 0 });
+    s.addText(bullets(k.how, C), { isTextBox: true, x: x + 0.85, y: y + 1.1, w: w - 1.1, h: h - 1.15, valign: 'top', margin: 0 });
+  });
+}
+function scheduleGrid(d, s, rows) {
+  const C = d.C, lw = 2.5, qw = (CW - lw) / 4, y0 = 2.05, hh = 0.42, rh = 0.8;
+  ['1분기', '2분기', '3분기', '4분기'].forEach((q, i) => {
+    s.addText(q, { isTextBox: true, x: M + lw + i * qw + 0.15, y: y0, w: qw - 0.3, h: hh, fontSize: 15, bold: true, color: C.text2, valign: 'middle', margin: 0 });
+  });
+  rows.forEach((r, j) => {
+    const y = y0 + hh + 0.08 + j * rh, hi = !!r.hi;
+    s.addShape('roundRect', { x: M, y: y + 0.04, w: CW, h: rh - 0.1, rectRadius: 0.06, fill: { color: hi ? C.accent5 : (j % 2 ? C.background1 : C.background2) },
+      line: hi ? { color: C.accent1, width: 1 } : { type: 'none' }, objectName: 'row' + (j + 1) });
+    s.addText(r.name, { isTextBox: true, x: M + 0.2, y: y + 0.04, w: lw - 0.3, h: rh - 0.1, fontSize: 15, bold: true, color: hi ? C.accent1 : C.text2, valign: 'middle', margin: 0 });
+    r.q.forEach((t, i) => {
+      s.addText(t, { isTextBox: true, x: M + lw + i * qw + 0.15, y: y + 0.04, w: qw - 0.3, h: rh - 0.1, fontSize: 13, color: C.text1, valign: 'middle', margin: 0 });
+    });
+  });
+}
+
+async function deck3(out) {
+  const d = makeDeck(); const { C } = d; const EB = '2027 개인 업무계획'; const T = 9;
+  cover(d, '2027 개인 업무계획', '2030 개편과 사이트 운영', '스쿨서비스 파트 · 할 일과 일하는 방식 개선');
+
+  let s = contentSlide(d, EB, '요약', '2027년은 2030 개편 상세 기획에 집중하고, 반복되는 운영 업무는 기록과 AI로 줄인다.', 2, T);
+  summarySlide(d, s, [
+    ['담당 업무', '2030 개편 상세 기획 · Y클라우드 콘텐츠 운영 · 스쿨서비스 파트 운영 · 전자저작물·이북 업데이트 관리'],
+    ['진행 방법', '개편은 분기별 산출물로, 운영 업무는 연간 일정과 기록으로 관리'],
+    ['효율화', '사이트 운영 AX 전환: 기록을 쌓고, AI로 반복 업무를 찾아 자동화'],
+    ['인력', '스쿨서비스 파트 4명 · 편집국, 개발, 타 부서 협조'],
+    ['성과', '개편 핵심 화면 상세 기획 ○○개 · 안내 누락 ○○% 감소 · 자동화 업무 ○○건', true],
+  ]);
+
+  s = contentSlide(d, EB, '2027 담당 업무', '네 가지 업무 중 2030 개편 상세 기획에 가장 많은 시간을 쓴다.', 3, T);
+  workCards(d, s, [
+    { title: '2030 개편 상세 기획', hi: true, goal: '개편 1년 차 범위와 핵심 화면 확정',
+      how: ['수업 준비·실행·평가·기록 흐름의 화면 상세 기획', '화면마다 목업을 만들어 선생님 의견 확인', '3년 로드맵을 분기마다 점검'] },
+    { title: 'Y클라우드 콘텐츠 운영', goal: '자료와 안내가 빠짐없이 나가게 함',
+      how: ['교과서 자료 업데이트와 등급별 안내', '시즌 콘텐츠와 학사일정 이벤트를 연간 계획으로', '자료 오류 신고 처리'] },
+    { title: '스쿨서비스 파트 운영', goal: '파트원 3명이 같은 기록 위에서 일함',
+      how: ['파트 페이지로 주간 기록과 확인 요청', '타 부서 요청 대응', '효율화 개선 과제와 함께 진행'] },
+    { title: '전자저작물·이북 업데이트 관리', goal: '업데이트 진행을 한 화면에서 관리',
+      how: ['업데이트 통합 관리 페이지로 편집팀·업체와 처리', '이번 주 목표와 지연 표시로 일정 관리', '처리 알림으로 진행 상황 공유'] },
+  ]);
+
+  s = contentSlide(d, EB, '분기별 일정 (2027)', '상반기에 개편 범위와 운영 기록 체계를 잡고, 하반기에 써 보며 다듬는다.', 4, T);
+  scheduleGrid(d, s, [
+    { name: '2030 개편 상세 기획', hi: true, q: ['1년 차 범위·화면 확정', '핵심 화면 상세 기획·목업', '선생님 체험, 의견 수집', '2028 개발 범위 확정'] },
+    { name: '콘텐츠 운영', q: ['신학기 콘텐츠·이벤트', '1학기 평가 시즌 자료 안내', '2학기 준비', '학기 말 자료·연간 계획'] },
+    { name: '파트 운영', q: ['파트원 역할 정리', '타 부서 요청 창구 정리', '상반기 점검', '연간 점검'] },
+    { name: '업데이트 관리', q: ['통합 관리 페이지 정식 운영', '주간 목표 운영', '처리 단계 보완', '연간 처리 현황 정리'] },
+    { name: '효율화 (AX)', q: ['페이지 대장·업데이트 로그', '업무 요청 페이지', '월간 리뷰, AI 분석', '자동화 시범 1건'] },
+  ]);
+
+  s = contentSlide(d, EB, '효율화 개선 ① 지금의 문제', '기억에 기대는 운영이라 업데이트 안내가 빠지고, 자동화할 근거도 쌓이지 않는다.', 5, T);
+  const cw = (CW - 0.3) / 2, ch = 2.0;
+  [
+    { title: '자동화가 일에 밀림', lines: ['사이트 운영을 AI로 자동화할 수 있지만 당장의 일에 밀려 진행되지 않음'] },
+    { title: '업데이트 안내 누락', hi: true, lines: ['개별 페이지별 업데이트 안내 부족', '교사는 바뀐 자료를 모르고 쓰거나 따로 문의함', '타 부서도 업데이트 내역을 알기 어려움'] },
+    { title: '기존 도구의 빈자리', lines: ['안내 자동추천 엑셀과 AI Assistant는 안내 방법만 다룸', '누가 알아채고 발행을 챙기는지는 비어 있음'] },
+    { title: '자동화 근거 없음', lines: ['얼마나 자주, 몇 주째, 누가 반복하는지 이력이 없음'] },
+  ].forEach((it, i) => {
+    const x = M + (i % 2) * (cw + 0.3), y = 2.2 + Math.floor(i / 2) * (ch + 0.3);
+    s.addShape('roundRect', { x, y, w: cw, h: ch, rectRadius: 0.08, fill: { color: it.hi ? C.accent5 : C.background2 },
+      line: it.hi ? { color: C.accent1, width: 1.5 } : { type: 'none' }, objectName: 'issue' + (i + 1) });
+    numCircle(s, C, x + 0.3, y + 0.3, i + 1, !it.hi);
+    s.addText(it.title, { isTextBox: true, x: x + 0.9, y: y + 0.28, w: cw - 1.2, h: 0.46, fontSize: 19, bold: true, color: it.hi ? C.accent1 : C.text2, margin: 0, valign: 'middle' });
+    s.addText(bullets(it.lines, C), { isTextBox: true, x: x + 0.9, y: y + 0.9, w: cw - 1.2, h: ch - 1.05, valign: 'top', margin: 0 });
+  });
+
+  s = contentSlide(d, EB, '효율화 개선 ② 사이트 운영 AX 전환', '업데이트 안내 누락을 첫 과제로 풀고, 쌓인 기록을 AI로 분석해 자동화할 업무를 찾는다.', 6, T);
+  s.addShape('roundRect', { x: M, y: 2.05, w: CW, h: 0.5, rectRadius: 0.08, fill: { color: C.background2 }, line: { type: 'none' } });
+  s.addText([
+    { text: '지금까지 한 일 (2026.11)   ', options: { bold: true, color: C.text2 } },
+    { text: '파트 페이지 배포(11/10), 파트원 기록이 시트에 쌓이기 시작 · 기록 원칙 확정(덮어쓰지 않고 쌓기)', options: { color: C.text1 } },
+  ], { isTextBox: true, x: M + 0.25, y: 2.05, w: CW - 0.5, h: 0.5, fontSize: 14, valign: 'middle', margin: 0 });
+  const tasks = [
+    ['00', '매주 자동화 시간 고정', '주 1회 2시간 · 다른 과제의 전제'],
+    ['01', '관리할 페이지 목록', '페이지 20~30개의 담당·URL · 등급별 안내 범위와 발행 점검 담당'],
+    ['02', '업데이트 로그 · 안내 누락 표시', "'페이지 대장'·'업데이트 로그' 탭 추가 · 누락 자동 표시, 안내 문구는 AI가 초안"],
+    ['03', '타 부서 공유 화면', '로그의 공개 칸만 보기 전용 파일로 자동 공개'],
+    ['04', '업무 요청 페이지', '타 부서 요청을 한곳에서 받기 · 기존 테스트 버전(Ops Desk) 이어 가기'],
+    ['05', '핵심 지표 · 월간 운영 리뷰', '쌓인 기록을 AI로 분석해 반복 업무와 자동화 후보 정리'],
+    ['06', '사이트 변경 자동 감지', "공개 페이지부터 Apps Script로 감지 · 로그인 뒤 페이지는 개발사에 요청"],
+  ];
+  const ry = 2.75, rh = 0.5;
+  s.addShape('roundRect', { x: M, y: ry + rh - 0.02, w: CW, h: rh * 2 + 0.04, rectRadius: 0.06, fill: { color: C.accent5 }, line: { color: C.accent1, width: 1 }, objectName: 'firstTask' });
+  tasks.forEach((t, i) => {
+    const y = ry + i * rh, hi = i === 1 || i === 2;
+    if (!hi && i > 0 && i !== 3) s.addShape('line', { x: M, y, w: CW, h: 0, line: { color: C.accent6, width: 0.75 } });
+    s.addText(t[0], { isTextBox: true, x: M + 0.2, y, w: 0.6, h: rh, fontSize: 15, bold: true, color: hi ? C.accent1 : C.accent4, valign: 'middle', margin: 0 });
+    s.addText(t[1], { isTextBox: true, x: M + 0.85, y, w: 3.7, h: rh, fontSize: 15, bold: true, color: hi ? C.accent1 : C.text2, valign: 'middle', margin: 0 });
+    s.addText(t[2], { isTextBox: true, x: M + 4.6, y, w: CW - 4.8, h: rh, fontSize: 14, color: C.text1, valign: 'middle', margin: 0 });
+  });
+
+  s = contentSlide(d, EB, '효율화 개선 ③ 화면 예시', '업데이트 로그에서 안내 누락과 자동 감지된 변경을 바로 찾아 처리한다.', 7, T);
+  screenSlide(d, s, 'screen_updatelog.png', 3200 / 1360, [
+    ['한눈에 보는 현황', '안내 누락과 확인 전 변경 건수를 맨 위에 표시'],
+    ['안내 누락 바로 처리', '누락된 줄은 색으로 구분, AI 안내 문구 작성으로 연결'],
+    ['자동 감지', "감지된 변경은 '확인 전'으로 쌓이고 AI가 등급을 1차 판단"],
+  ], '파트 페이지 예시 화면 · 데이터는 구글 시트에 쌓임 · 내용과 숫자는 예시');
+
+  s = contentSlide(d, EB, '효율화 개선 ④ DX · 데이터 활용', '기억에 기대던 운영을 기록과 데이터로 바꾸고, 데이터로 자동화할 업무를 고른다.', 8, T);
+  flowRow(d, s, 2.15, 1.6, [
+    { tag: '지금', title: '기억', body: '담당자 기억에 기대 안내가 빠짐' },
+    { tag: '1~2분기', title: '기록', body: '업무·업데이트·요청을 시트에 쌓음' },
+    { tag: '3분기', title: '데이터', body: '반복 빈도와 누락 건수를 월간 리뷰로 봄', hi: true },
+    { tag: '4분기~', title: '자동화', body: '반복 업무와 변경 감지 AI 자동화' },
+  ]);
+  tileRow(d, s, 4.0, 1.95, '쌓는 데이터와 AI 활용', [
+    ['업무 기록', '업무별 반복 주기와 담당', '반복 업무를 찾아 자동화 후보 제안'],
+    ['업데이트 로그', '페이지별 변경 내용, 등급, 안내 여부', '안내 문구 초안 작성'],
+    ['업무 요청 기록', '부서별 요청 내용과 처리 현황', '요청 분류·담당 배정'],
+    ['변경 감지 기록', '자동 감지된 변경과 확인 결과', '변경 등급 1차 판단'],
+  ]);
+
+  s = contentSlide(d, EB, '추진 인력 · 성과 지표', '개편에 쓸 시간을 확보하고, 운영은 기록과 자동화로 가볍게 한다.', 9, T);
+  peopleSlide(d, s, [
+    ['파트장', '2030 개편 상세 기획, 효율화 과제 설계, 파트 운영'],
+    ['파트원 3명', '콘텐츠 운영, 업데이트 관리, 업무 기록'],
+    ['예산', '○○'],
+  ], [
+    ['편집국', '개편 화면 검토, 업데이트 처리 협업'],
+    ['개발', '개편 화면 개발 협의, 변경 이력 전송(API) 검토'],
+    ['타 부서', '업무 요청 페이지로 요청 창구 통일'],
+  ], [
+    { num: '○○', unit: '개', label: '개편 핵심 화면 상세 기획 완료 수', hi: true },
+    { num: '○○', unit: '% 감소', label: '안내 누락 건수(1분기 기준선 대비)' },
+    { num: '○○', unit: '건', label: '자동화로 바꾼 반복 업무 수' },
+  ], null, [
+    ['개편과 운영 업무가 겹쳐 개편 시간이 부족해짐', '운영은 기록·자동화로 줄이고 주 단위로 개편 시간 확보'],
+    ['로그인 뒤 페이지는 자동 감지가 어려움', '공개 페이지로 시범, 개발사 요청은 2분기'],
+  ]);
+
+  await d.pres.writeFile({ fileName: out });
+  await applyTheme(out, THEME);
+}
+
+(async () => {
+  const outDir = REPO + '/docs';
+  await deck1(path.join(outDir, '2027_신규사업계획서_첫2주완성팩_261207.pptx'));
+  await deck3(path.join(outDir, '2027_개인업무계획_261207.pptx'));
+  console.log('ok');
+})();
