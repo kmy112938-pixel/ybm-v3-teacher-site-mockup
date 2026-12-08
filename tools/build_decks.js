@@ -49,6 +49,7 @@ function makeDeck() {
 }
 
 function contentSlide(d, eyebrow, title, sub, page, total) {
+  page += d.pageOffset || 0;
   const s = d.pres.addSlide({ masterName: 'CONTENT' });
   s.addText(eyebrow, { placeholder: 'eyebrow' });
   s.addText(title, { placeholder: 'title' });
@@ -210,6 +211,20 @@ function peopleSlide(d, s, team, support, kpis, later, risks, assume = '○○')
   s.addText(rr, { isTextBox: true, x: M + 1.75, y: ry, w: CW - 2.0, h: rh, valign: 'middle', margin: 0 });
 }
 
+function tocSlide(d, eb, total, items) {
+  const s = contentSlide(d, eb, '목차', '', 2, total);
+  d.pageOffset = 1;
+  const C = d.C, y0 = 1.95, rh = Math.min(0.72, 4.75 / items.length);
+  items.forEach((it, i) => {
+    const y = y0 + i * rh;
+    if (i > 0) s.addShape('line', { x: M, y, w: CW, h: 0, line: { color: C.accent6, width: 0.75 } });
+    s.addText(String(i + 1).padStart(2, '0'), { isTextBox: true, x: M, y, w: 0.9, h: rh, fontSize: 20, bold: true, color: C.accent1, valign: 'middle', margin: 0 });
+    s.addText(it[0], { isTextBox: true, x: M + 1.0, y, w: 4.4, h: rh, fontSize: 19, bold: true, color: C.text2, valign: 'middle', margin: 0 });
+    s.addText(it[1] || '', { isTextBox: true, x: M + 5.5, y, w: CW - 6.5, h: rh, fontSize: 14, color: C.text1, valign: 'middle', margin: 0 });
+    s.addText(String(it[2]).padStart(2, '0'), { isTextBox: true, x: W - M - 0.8, y, w: 0.8, h: rh, fontSize: 14, bold: true, color: C.accent4, align: 'right', valign: 'middle', margin: 0 });
+  });
+  return s;
+}
 function summarySlide(d, s, rows) {
   const C = d.C, y0 = 2.1, rh = rows.length > 5 ? 0.78 : 0.86, lw = 1.6;
   rows.forEach((r, i) => {
@@ -263,8 +278,17 @@ function goalTimeline(d, s, qs) {
 }
 
 async function deck1(out) {
-  const d = makeDeck(); const { C } = d; const EB = '2027 신규 사업계획서 · 첫 2주 완성팩 확장'; const T = 8;
+  const d = makeDeck(); const { C } = d; const EB = '2027 신규 사업계획서 · 첫 2주 완성팩 확장'; const T = 9;
   cover(d, '2027 신규 사업계획서', '첫 2주 완성팩 확장', '예비 교사부터 발령 후 첫 1년까지');
+  tocSlide(d, EB, T, [
+    ['요약', '무엇을 · 왜 · 언제 · 로드맵 연계 · 성과', 3],
+    ['추진 배경', 'MOU와 사이트 연계 부재, 신규 교사 과제 부재, 경쟁사 선점', 4],
+    ['서비스 구성', '예비 교사 회원 › 첫 2주 완성팩 › 첫 1년 로드맵', 5],
+    ['화면 예시', '발령 1년 차 교사의 내 홈', 6],
+    ['DX · 데이터 활용', '가입부터 발령 1년 차까지 이용 데이터 연결', 7],
+    ['추진 일정 · 분기별 목표', '3년 로드맵 단계에 맞춘 2027년 일정', 8],
+    ['추진 인력 · 성과 지표', '인력, 필요한 지원, 결과 지표, 위험 대응', 9],
+  ]);
 
   let s = contentSlide(d, EB, '요약', "AI 작업공간(v3) 기획안의 '첫 2주 완성팩'을 예비 교사부터 발령 1년 차까지 연결하는 서비스로 확장한다.", 2, T);
   summarySlide(d, s, [
@@ -611,9 +635,18 @@ function conclusionSlide(d, s, rows, big) {
 }
 
 async function deck3(out) {
-  const d = makeDeck(); const { C } = d; const EB = '2027 개인 업무계획'; const T = 11;
+  const d = makeDeck(); const { C } = d; const EB = '2027 개인 업무계획'; const T = 12;
   cover(d, '2027 개인 업무계획', 'AI로 일하는 스쿨서비스 파트', '파트장 업무 계획과 효율화 개선');
   let s;
+  tocSlide(d, EB, T, [
+    ['요약', '파트장 역할 · 방향 · 실무 · 운영 원칙 · 성과', 3],
+    ['파트 현황과 문제', '업무 가시성, 담당자 의존, 반복 업무, 자동화 후순위화', 4],
+    ['AI로 이끄는 파트', '① 운영 방향 ② 추진 과제 ③ 화면 예시 ④ DX · 데이터 활용', 5],
+    ['파트 실무와 분담', '로드맵 과제 3개와 운영 업무', 9],
+    ['분기별 일정', 'AI 파트 운영과 실무의 2027년 분기별 일정', 10],
+    ['추진 인력 · 성과 지표', '인력, 필요한 지원, 결과 지표, 위험 대응', 11],
+    ['결론 · 효율화 효과', '현재와 2027년 말 비교, 월 48시간 확보', 12],
+  ]);
 
   s = contentSlide(d, EB, '요약', '파트장으로서 AI로 일하는 파트를 만들어, 개편과 사이트 운영을 4명이 함께 감당하게 한다.', 2, T);
   summarySlide(d, s, [
@@ -754,7 +787,7 @@ async function deck3(out) {
 
 (async () => {
   const outDir = REPO + '/docs';
-  await deck1(path.join(__dirname, 'deck1_latest.pptx'));
-  await deck3(path.join(outDir, '2027_개인업무계획_261208_파트장.pptx'));
+  await deck1(path.join(outDir, '2027_신규사업계획서_첫2주완성팩_261208_목차.pptx'));
+  await deck3(path.join(outDir, '2027_개인업무계획_261208_목차.pptx'));
   console.log('ok');
 })();
