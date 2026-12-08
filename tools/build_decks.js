@@ -173,7 +173,7 @@ function tileRow(d, s, y, h, label, tiles) {
     s.addText(tr, { isTextBox: true, x: x + 0.22, y: ty + 0.15, w: w - 0.44, h: h - 0.25, valign: 'top', margin: 0 });
   });
 }
-function peopleSlide(d, s, team, support, kpis, later, risks) {
+function peopleSlide(d, s, team, support, kpis, later, risks, assume = '○○') {
   const C = d.C, pw = (CW - 0.3) / 2, py = 2.05, ph = 1.8;
   [['추진 인력 (4명)', team], ['필요한 지원', support]].forEach(([head, rows], k) => {
     const x = M + k * (pw + 0.3);
@@ -198,7 +198,7 @@ function peopleSlide(d, s, team, support, kpis, later, risks) {
     s.addText(k.label, { isTextBox: true, x: x + 0.25, y: ty + 0.6, w: tw - 0.5, h: th - 0.65, fontSize: 14, color: C.text1, valign: 'top', margin: 0 });
   });
   const ly = ty + th + 0.08;
-  s.addText((later ? later + '   ·   ' : '') + '가정: ○○', { isTextBox: true, x: M, y: ly, w: CW, h: 0.28, fontSize: 12, color: C.accent4, margin: 0 });
+  s.addText((later ? later + '   ·   ' : '') + '가정: ' + assume, { isTextBox: true, x: M, y: ly, w: CW, h: 0.28, fontSize: 12, color: C.accent4, margin: 0 });
   const ry = ly + 0.36, rh = 0.74;
   s.addShape('roundRect', { x: M, y: ry, w: CW, h: rh, rectRadius: 0.08, fill: { color: C.background1 }, line: { color: C.accent6, width: 1 }, objectName: 'risk' });
   s.addText('위험 · 대응', { isTextBox: true, x: M + 0.25, y: ry, w: 1.5, h: rh, fontSize: 14, bold: true, color: C.text2, valign: 'middle', margin: 0 });
@@ -272,7 +272,7 @@ async function deck1(out) {
     ['왜', '교대 MOU가 사이트 회원 서비스로 연계되지 않음. 경쟁사는 예비교사 회원 유형 운영 중'],
     ['언제', '2027년 3분기 예비 교사 회원 오픈, 완성팩·로드맵은 2028년 3월 발령 교사부터 적용'],
     ['기대 효과', '예비 교사 시기부터 YBM 교과서 자료를 활용한 교사를 발령 후 Y클라우드 정회원으로 확보'],
-    ['성과', '2027년 예비 교사 회원 ○○명, 자료 이용 회원 비율 ○○%. 정회원 전환율은 2028년부터 측정', true],
+    ['성과', '2027년 예비 교사 회원 1,200명, 자료 이용 회원 비율 50%. 정회원 전환율은 2028년부터 측정', true],
   ]);
 
   s = contentSlide(d, EB, '추진 배경', '교대 MOU가 사이트 회원 서비스로 연계되지 않은 사이, 경쟁사는 이미 예비 교사를 회원으로 받고 있다.', 3, T);
@@ -359,13 +359,13 @@ async function deck1(out) {
     ['편집국', '완성팩 자료 구성, AI 평어 문구 검수'],
     ['개발', '준회원 가입·전환, 완성팩·로드맵 화면, AI 평어'],
   ], [
-    { num: '○○', unit: '명', label: '예비 교사 회원 가입 수', hi: true },
-    { num: '○○', unit: '%', label: '자료 1회 이상 이용 회원 비율' },
-    { num: '○○', unit: '개교', label: '가입 안내를 진행한 MOU 교대 수' },
-  ], '2028년부터: 정회원 전환율 ○○%(발령 확인 회원 기준), 발령 1년 차 월 이용률 ○○%', [
+    { num: '1,200', unit: '명', label: '예비 교사 회원 가입 수', hi: true },
+    { num: '50', unit: '%', label: '자료 1회 이상 이용 회원 비율' },
+    { num: '12', unit: '개교', label: '가입 안내를 진행한 MOU 교대 수' },
+  ], '2028년부터: 정회원 전환율 60%(발령 확인 회원 기준), 발령 1년 차 월 이용률 50%', [
     ['교대생 개인정보 수집(준회원 신설)', '회원 정책·법무 검토 결과에 따라 범위 조정'],
     ['개편·운영 업무와 인력 중복', '완성팩 기획은 개편 상세 기획에 포함, 2027년은 회원 운영 중심, AI 평어는 1개 교과'],
-  ]);
+  ], '전국 교육대학교 12개교 × 교대당 가입 100명');
 
   await d.pres.writeFile({ fileName: out });
   await applyTheme(out, THEME);
@@ -537,7 +537,7 @@ async function deck3(out) {
     ['우선순위', '개편 상세 기획 > 콘텐츠·업데이트 운영 > 효율화 과제. 일정이 겹치면 효율화 과제 순연'],
     ['진행 방법', '개편은 분기별 산출물로, 운영 업무는 파트 페이지 기록으로 관리'],
     ['효율화', '업데이트 안내 누락부터 해결, 축적한 기록을 AI로 분석해 자동화 대상 선정'],
-    ['성과', '개편 핵심 화면 상세 기획 ○○개, 안내 누락 ○○% 감소, 자동화 업무 소요 시간 ○○% 감소', true],
+    ['성과', '개편 핵심 화면 상세 기획 9개, 안내 누락 50% 감소, 자동화 업무 소요 시간 50% 감소', true],
   ]);
 
   s = contentSlide(d, EB, '2027 담당 업무', '네 가지 업무 중 2030 개편 상세 기획을 직접 수행하는 데 가장 많은 시간을 쓴다.', 3, T);
@@ -633,13 +633,13 @@ async function deck3(out) {
     ['개발', '개편 화면 개발 협의, 변경 이력 전송(API) 검토'],
     ['타 부서', '업무 요청 페이지로 요청 창구 일원화'],
   ], [
-    { num: '○○', unit: '개', label: '개편 핵심 화면 상세 기획 완료 수', hi: true },
-    { num: '○○', unit: '% 감소', label: '안내 누락 건수(1분기 기준선 대비)' },
-    { num: '○○', unit: '% 감소', label: '자동화 업무 월 소요 시간' },
+    { num: '9', unit: '개', label: '개편 핵심 화면 상세 기획 완료 수', hi: true },
+    { num: '50', unit: '% 감소', label: '안내 누락 건수(1분기 기준선 대비)' },
+    { num: '50', unit: '% 감소', label: '자동화 업무 월 소요 시간' },
   ], '안내 누락: 업데이트 로그에 있으나 안내 기록이 없는 건 · 소요 시간: 자동화 전 대비', [
     ['개편과 운영 업무 일정 중복', '상반기는 AI 안내 문구 초안·업무 요청 페이지로 절감, 겹치면 효율화 과제 순연'],
     ['로그인 영역 자동 감지 어려움', '공개 페이지로 시범 적용, 개발사 협의는 2분기'],
-  ]);
+  ], '개편 목업 9개 화면 전체 · 감소율은 4분기 월 평균 기준');
 
   await d.pres.writeFile({ fileName: out });
   await applyTheme(out, THEME);
