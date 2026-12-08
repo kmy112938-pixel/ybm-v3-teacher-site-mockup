@@ -211,7 +211,7 @@ function peopleSlide(d, s, team, support, kpis, later, risks, assume = '○○')
 }
 
 function summarySlide(d, s, rows) {
-  const C = d.C, y0 = 2.1, rh = 0.86, lw = 1.6;
+  const C = d.C, y0 = 2.1, rh = rows.length > 5 ? 0.78 : 0.86, lw = 1.6;
   rows.forEach((r, i) => {
     const y = y0 + i * rh, hi = !!r[2];
     s.addShape('roundRect', { x: M, y: y + 0.04, w: CW, h: rh - 0.12, rectRadius: 0.08, fill: { color: hi ? C.accent5 : C.background2 },
@@ -266,11 +266,12 @@ async function deck1(out) {
   const d = makeDeck(); const { C } = d; const EB = '2027 신규 사업계획서 · 첫 2주 완성팩 확장'; const T = 8;
   cover(d, '2027 신규 사업계획서', '첫 2주 완성팩 확장', '예비 교사부터 발령 후 첫 1년까지');
 
-  let s = contentSlide(d, EB, '요약', "2030 개편안의 '첫 2주 완성팩'을 예비 교사부터 발령 1년 차까지 연결하는 서비스로 확장한다.", 2, T);
+  let s = contentSlide(d, EB, '요약', "v3 목업의 '첫 2주 완성팩'을 예비 교사부터 발령 1년 차까지 연결하는 서비스로 확장한다.", 2, T);
   summarySlide(d, s, [
     ['무엇을', '교대생 대상 예비 교사 회원 신설, 발령 후 첫 2주 완성팩·첫 1년 로드맵과 연계'],
     ['왜', '교대 MOU가 사이트 회원 서비스로 연계되지 않음. 경쟁사는 예비교사 회원 유형 운영 중'],
-    ['언제', '2027년 3분기 예비 교사 회원 오픈, 완성팩·로드맵은 2028년 3월 발령 교사부터 적용'],
+    ['언제', '2027년 9월 예비 교사 회원 MVP 오픈, 2028년 2월 첫 2주 완성팩 2차 오픈(3월 발령 교사 대상)'],
+    ['로드맵 연계', '3년 로드맵에 신규 과제로 추가, 로드맵 단계대로 MVP 2회 검증. 10대 과제 7-3·9-1 기여'],
     ['기대 효과', '예비 교사 시기부터 YBM 교과서 자료를 활용한 교사를 발령 후 Y클라우드 정회원으로 확보'],
     ['성과', '2027년 예비 교사 회원 1,200명, 자료 이용 회원 비율 50%. 정회원 전환율은 2028년부터 측정', true],
   ]);
@@ -279,8 +280,8 @@ async function deck1(out) {
   const cw = (CW - 0.6) / 3;
   card(s, C, { x: M, y: 2.25, w: cw, h: 3.0, n: 1, hi: true, title: 'MOU와 사이트 연계 부재',
     lines: ['전국 교대와 MOU 체결', '예비 교사 대상 사이트 서비스 없음'] });
-  card(s, C, { x: M + cw + 0.3, y: 2.25, w: cw, h: 3.0, n: 2, title: '개편안 상세 기획 미수립',
-    lines: ['개편안에는 완성팩 진입점만 존재', '대상, 구성, 2주 이후 흐름 미정'] });
+  card(s, C, { x: M + cw + 0.3, y: 2.25, w: cw, h: 3.0, n: 2, title: '신규 교사 과제 부재',
+    lines: ['v3 목업에는 완성팩 진입점만 존재', '로드맵에 신규 교사 과제 없음', '대상, 구성, 2주 이후 흐름 미정'] });
   card(s, C, { x: M + 2 * (cw + 0.3), y: 2.25, w: cw, h: 3.0, n: 3, title: '경쟁사 선점',
     lines: ['비바샘: 예비교사 회원 유형 운영', '비상교육: 교대 MOU 없음', '2026년 12월 확인'] });
   s.addShape('roundRect', { x: M, y: 5.5, w: CW, h: 0.95, rectRadius: 0.08, fill: { color: C.background1 }, line: { color: C.accent6, width: 1 }, objectName: 'stat' });
@@ -294,7 +295,7 @@ async function deck1(out) {
   const cols = [
     { w: 3.45, tag: '신규 제안', title: '① 예비 교사 회원', who: '교대 재학생, 임용 준비생',
       lines: ['학생 인증 기반 준회원', 'YBM 교과서 기반 수업 지도안', '임용 수업 실연·교생 실습 자료', 'MOU 교대 우선 안내'] },
-    { w: 4.3, tag: '개편 상세 기획에 포함', title: '② 첫 2주 완성팩', who: '발령·전입 교사', hi: true,
+    { w: 4.3, tag: 'AI 작업공간(v3)에 포함', title: '② 첫 2주 완성팩', who: '발령·전입 교사', hi: true,
       lines: ['담당 교과서 첫 단원 차시 요약', '진단평가 초안과 단원 자료 일괄 제공', 'AI 평어 도우미 미리 보기', '예비 교사 시기 저장 자료 승계'] },
     { w: 3.45, tag: '신규 제안', title: '③ 첫 1년 로드맵', who: '발령 1년 차 교사',
       lines: ['완성팩 이후 학기 말까지 안내', '시기별 할 일과 관련 자료 안내', '1학기 말 AI 평어 도우미 연계', '기존 자료를 재구성해 제공'] },
@@ -313,8 +314,8 @@ async function deck1(out) {
     if (i < 2) { s.addText('›', { isTextBox: true, x, y: y + h / 2 - 0.4, w: aw, h: 0.8, fontSize: 36, color: C.accent4, align: 'center', valign: 'middle', margin: 0 }); x += aw; }
   });
   s.addText([
-    { text: '개편과의 관계   ', options: { bold: true, color: C.text2 } },
-    { text: '완성팩 화면·구성은 2030 개편 상세 기획에서 함께 진행. 이 계획서의 신규 범위는 예비 교사 회원과 첫 1년 로드맵', options: { color: C.text1, breakLine: true, paraSpaceAfter: 6 } },
+    { text: '로드맵과의 관계   ', options: { bold: true, color: C.text2 } },
+    { text: '완성팩 화면은 AI 작업공간(v3) 공통 화면에서 함께 진행. 이 계획서의 신규 범위는 예비 교사 회원과 첫 1년 로드맵', options: { color: C.text1, breakLine: true, paraSpaceAfter: 6 } },
     { text: '범위   ', options: { bold: true, color: C.text2 } },
     { text: '2027년 초등 우선, 중등(사범대 예비 교사)은 2028년 검토', options: { color: C.text1 } },
   ], { isTextBox: true, x: M, y: 5.9, w: CW, h: 0.8, fontSize: 14, margin: 0, valign: 'top' });
@@ -340,15 +341,20 @@ async function deck1(out) {
   ]);
   s.addText('개인정보 수집·이용 동의 범위 안에서 활용', { isTextBox: true, x: M, y: 6.15, w: CW, h: 0.28, fontSize: 12, color: d.C.accent4, margin: 0 });
 
-  s = contentSlide(d, EB, '추진 일정 · 분기별 목표 (2027)', '2027년은 예비 교사 회원을 운영하며 이용성을 검증하고, 2028년 3월 완성팩·로드맵 오픈을 준비한다.', 7, T);
+  s = contentSlide(d, EB, '추진 일정 · 분기별 목표 (2027)', '3년 로드맵 단계에 맞춰 9월 MVP를 오픈하고, 2028년 2월 2차 오픈으로 3월 발령 교사를 맞는다.', 7, T);
   goalTimeline(d, s, [
-    { goal: '회원 정책 확정', tasks: ['MOU 담당 부서와 교대 연계 방식 협의', '회원 정책·법무 검토, 인증 방식 결정', '신규·전입 교사 확인 방법 결정'] },
-    { goal: '준회원 개발', tasks: ['준회원 가입·인증 개발', '완성팩 구성 기준 확정', 'MOU 교대 안내 자료 준비'] },
-    { goal: '예비 교사 회원 오픈', tasks: ['MOU 교대 가입 안내', '완성팩 자료 구성', 'AI 평어 1개 교과 베타'] },
-    { goal: '이용 검증', tasks: ['이용 데이터 검토', '정회원 전환 절차 테스트', '로드맵 시기별 자료 목록'] },
+    { goal: '사전 협의', tasks: ['2~3월 안정 운영 우선', 'MOU 교대 연계 협의', '회원 정책·법무 검토'] },
+    { goal: '기획 · 프로토', tasks: ['서비스 기획(4~5월)', '프로토(6월), 내부 보고', '인증 방식 결정', '신규 교사 확인 방법'] },
+    { goal: 'MVP 오픈 (9월)', tasks: ['MVP 개발(7~8월)', '예비 교사 회원 오픈', 'MOU 교대 가입 안내'] },
+    { goal: '1차 검증 · 고도화', tasks: ['1차 검증(~10월)', '고도화·수정(11~12월)', '완성팩 자료 구성', '정회원 전환 절차'] },
   ]);
+  s.addShape('roundRect', { x: M, y: 6.05, w: CW, h: 0.55, rectRadius: 0.08, fill: { color: C.accent5 }, line: { color: C.accent1, width: 1 }, objectName: 'next2028' });
+  s.addText([
+    { text: '2028년   ', options: { bold: true, color: C.accent1 } },
+    { text: '1~2월 2차 오픈·검증(첫 2주 완성팩, 3월 발령 교사 대상)  ›  6월 베타(v1) 오픈(첫 1년 로드맵 포함)', options: { color: C.text1 } },
+  ], { isTextBox: true, x: M + 0.25, y: 6.05, w: CW - 0.5, h: 0.55, fontSize: 14, valign: 'middle', margin: 0 });
 
-  s = contentSlide(d, EB, '추진 인력 · 성과 지표', '파트 4명이 추진하며, 완성팩 기획은 개편 상세 기획 안에서 함께 진행한다.', 8, T);
+  s = contentSlide(d, EB, '추진 인력 · 성과 지표', '파트 4명이 추진하며, 완성팩 화면은 AI 작업공간(v3) 기획 안에서 함께 진행한다.', 8, T);
   peopleSlide(d, s, [
     ['파트장', '서비스 기획, 화면 설계, 부서 협의'],
     ['파트원 3명', '예비 교사 회원 운영, MOU 교대 안내, 자료 선정'],
@@ -356,15 +362,15 @@ async function deck1(out) {
   ], [
     ['MOU 담당 부서', '교대별 안내 창구, 교내 홍보'],
     ['회원 정책 담당', '준회원 신설, 인증 방식'],
-    ['편집국', '완성팩 자료 구성, AI 평어 문구 검수'],
-    ['개발', '준회원 가입·전환, 완성팩·로드맵 화면, AI 평어'],
+    ['편집국', '완성팩 자료 구성, 교과서별 자료 선정 검토'],
+    ['개발', '준회원 가입·전환, 완성팩·로드맵 화면'],
   ], [
     { num: '1,200', unit: '명', label: '예비 교사 회원 가입 수', hi: true },
     { num: '50', unit: '%', label: '자료 1회 이상 이용 회원 비율' },
     { num: '12', unit: '개교', label: '가입 안내를 진행한 MOU 교대 수' },
   ], '2028년부터: 정회원 전환율 60%(발령 확인 회원 기준), 발령 1년 차 월 이용률 50%', [
     ['교대생 개인정보 수집(준회원 신설)', '회원 정책·법무 검토 결과에 따라 범위 조정'],
-    ['개편·운영 업무와 인력 중복', '완성팩 기획은 개편 상세 기획에 포함, 2027년은 회원 운영 중심, AI 평어는 1개 교과'],
+    ['로드맵 과제·운영 업무와 인력 중복', '완성팩 화면은 AI 작업공간에 포함, 2027년은 예비 교사 회원 MVP 중심'],
   ], '전국 교육대학교 12개교 × 교대당 가입 100명');
 
   await d.pres.writeFile({ fileName: out });
@@ -511,6 +517,25 @@ function workCards(d, s, works) {
     s.addText(bullets(k.how, C), { isTextBox: true, x: x + 0.85, y: y + 1.1, w: w - 1.1, h: h - 1.15, valign: 'top', margin: 0 });
   });
 }
+function workGroups(d, s, groups) {
+  const C = d.C, gap = 0.3, w = (CW - gap * 2) / 3, h = 1.95;
+  groups.forEach((g, gi) => {
+    const gy = 2.0 + gi * (h + 0.5);
+    s.addText(g.label, { isTextBox: true, x: M, y: gy, w: CW, h: 0.32, fontSize: 14, bold: true, color: C.accent4, margin: 0 });
+    g.items.forEach((k, i) => {
+      const x = M + i * (w + gap), y = gy + 0.38, n = gi * 3 + i + 1;
+      s.addShape('roundRect', { x, y, w, h, rectRadius: 0.08, fill: { color: k.hi ? C.accent5 : C.background2 },
+        line: k.hi ? { color: C.accent1, width: 1.5 } : { type: 'none' }, objectName: 'work' + n });
+      numCircle(s, C, x + 0.25, y + 0.22, n, !k.hi);
+      const head = [{ text: k.title, options: { fontSize: 17, bold: true, color: k.hi ? C.accent1 : C.text2 } }];
+      if (k.task) head.push({ text: '  ' + k.task, options: { fontSize: 12, bold: true, color: C.accent2 } });
+      s.addText(head, { isTextBox: true, x: x + 0.78, y: y + 0.18, w: w - 0.95, h: 0.48, valign: 'middle', margin: 0 });
+      s.addText([{ text: '목표  ', options: { fontSize: 12, bold: true, color: C.accent1 } }, { text: k.goal, options: { fontSize: 13, bold: true, color: C.text1 } }],
+        { isTextBox: true, x: x + 0.25, y: y + 0.74, w: w - 0.45, h: 0.32, valign: 'middle', margin: 0 });
+      s.addText(bullets(k.how, C, 13), { isTextBox: true, x: x + 0.25, y: y + 1.12, w: w - 0.4, h: h - 1.2, valign: 'top', margin: 0 });
+    });
+  });
+}
 function scheduleGrid(d, s, rows) {
   const C = d.C, lw = 2.5, qw = (CW - lw) / 4, y0 = 2.05, hh = 0.42, rh = 0.8;
   ['1분기', '2분기', '3분기', '4분기'].forEach((q, i) => {
@@ -529,36 +554,44 @@ function scheduleGrid(d, s, rows) {
 
 async function deck3(out) {
   const d = makeDeck(); const { C } = d; const EB = '2027 개인 업무계획'; const T = 9;
-  cover(d, '2027 개인 업무계획', '2030 개편과 사이트 운영', '스쿨서비스 파트 · 업무 계획과 효율화 개선');
+  cover(d, '2027 개인 업무계획', '로드맵 1년 차와 사이트 운영', '스쿨서비스 파트 · 업무 계획과 효율화 개선');
 
-  let s = contentSlide(d, EB, '요약', '2027년은 2030 개편 상세 기획을 최우선으로 하고, 반복 운영 업무는 기록과 AI로 줄인다.', 2, T);
+  let s = contentSlide(d, EB, '요약', '2027년은 3년 로드맵 1년 차로 AI 작업공간 MVP를 오픈하고, 반복 운영 업무는 기록과 AI로 줄인다.', 2, T);
   summarySlide(d, s, [
-    ['담당 업무', '2030 개편 상세 기획, Y클라우드 콘텐츠 운영, 스쿨서비스 파트 운영, 전자저작물·이북 업데이트 관리'],
-    ['우선순위', '개편 상세 기획 > 콘텐츠·업데이트 운영 > 효율화 과제. 일정이 겹치면 효율화 과제 순연'],
-    ['진행 방법', '개편은 분기별 산출물로, 운영 업무는 파트 페이지 기록으로 관리'],
-    ['효율화', '업데이트 안내 누락부터 해결, 축적한 기록을 AI로 분석해 자동화 대상 선정'],
-    ['성과', '개편 핵심 화면 상세 기획 8개, 안내 누락 50% 감소, 자동화 업무 소요 시간 50% 감소', true],
+    ['담당 업무', '로드맵 과제(AI 작업공간, 운영 점검, VOC 반영), 운영 업무(콘텐츠, 이북 업데이트, 파트 운영)'],
+    ['우선순위', 'AI 작업공간 > 콘텐츠·업데이트 운영 > 효율화 과제. 2~3월은 안정 운영 우선, 겹치면 효율화 순연'],
+    ['진행 방법', '로드맵 과제는 로드맵 단계(기획 → 프로토 → MVP → 2회 검증)대로, 운영 업무는 파트 페이지 기록으로 관리'],
+    ['효율화', '업데이트 안내 누락부터 해결, 축적한 기록을 AI로 분석해 자동화 대상 선정(10대 과제 10-3)'],
+    ['성과', 'AI 작업공간 MVP 9월 오픈, 안내 누락 50% 감소, 자동화 업무 소요 시간 50% 감소', true],
   ]);
 
-  s = contentSlide(d, EB, '2027 담당 업무', '네 가지 업무 중 2030 개편 상세 기획을 직접 수행하는 데 가장 많은 시간을 쓴다.', 3, T);
-  workCards(d, s, [
-    { title: '2030 개편 상세 기획', hi: true, goal: '1년 차 개발 범위와 핵심 화면 확정',
-      how: ['수업 준비부터 평가·기록까지 화면 상세 기획 직접 작성', '화면별 목업 제작, 교사 의견 수렴', '첫 2주 완성팩 확장은 신규 사업계획서로 별도 제안'] },
-    { title: 'Y클라우드 콘텐츠 운영', goal: '자료 변경 사항을 교사에게 누락 없이 안내',
-      how: ['등급별 안내 기준 결정, 발행 최종 확인', '학사일정 연계 시즌 콘텐츠·이벤트 기획', '자료 오류 대응 절차 수립'] },
-    { title: '스쿨서비스 파트 운영', goal: '파트 업무 기록화와 업무 분담 관리',
-      how: ['파트 페이지 기반 주간 업무 점검', '파트원 업무 분담 결정·조정'] },
-    { title: '전자저작물·이북 업데이트 관리', goal: '업데이트 진행 현황 통합 관리',
-      how: ['통합 관리 페이지 운영 총괄(편집팀·업체 협업)', '주간 목표와 지연 건 점검', '처리 내역 알림 체계 보완'] },
+  s = contentSlide(d, EB, '2027 담당 업무', '로드맵 과제 3개와 운영 업무 3개를 맡으며, AI 작업공간 기획에 가장 많은 시간을 쓴다.', 3, T);
+  workGroups(d, s, [
+    { label: '로드맵 과제 (3년 로드맵 1년 차 · 번호는 10대 과제)', items: [
+      { title: 'AI 작업공간(v3)', task: '7-1 · 8-3', hi: true, goal: '9월 MVP 오픈, 1차 검증',
+        how: ['공통 화면 기획(5월)·프로토(6월)', 'MVP 개발·오픈, 고도화·수정'] },
+      { title: '운영 점검', task: '7-3', goal: '이용 지표 기준선 확보',
+        how: ['DB·GA 이용 지표 확인', '안 쓰는 에듀테크 정리', '데이터 분석 페이지 개발'] },
+      { title: 'VOC 반영', task: '8-1 · 8-2 · 9-1', goal: '교사 의견을 개선 과제로 연결',
+        how: ['편집국 만족도 조사 동행', '찾아가는 Y클라우드, FGI'] },
+    ] },
+    { label: '운영 업무', items: [
+      { title: '콘텐츠 운영', goal: '자료 변경을 누락 없이 안내',
+        how: ['등급별 안내 기준, 발행 최종 확인', '시즌 콘텐츠·이벤트, 오류 대응'] },
+      { title: '전자저작물·이북 업데이트', goal: '진행 현황 통합 관리',
+        how: ['통합 관리 페이지 운영 총괄', '주간 목표와 지연 건 점검'] },
+      { title: '스쿨서비스 파트 운영', goal: '업무 기록화와 분담 관리',
+        how: ['파트 페이지 기반 주간 점검', '파트원 업무 분담 결정·조정'] },
+    ] },
   ]);
 
-  s = contentSlide(d, EB, '분기별 일정 (2027)', '상반기에는 개편 범위와 기록 체계를 확정하고, 하반기에는 운영하며 보완한다.', 4, T);
+  s = contentSlide(d, EB, '분기별 일정 (2027)', '로드맵 단계에 맞춰 상반기에 AI 작업공간을 기획하고, 9월 MVP를 오픈해 검증한다.', 4, T);
   scheduleGrid(d, s, [
-    { name: '2030 개편 상세 기획', hi: true, q: ['1년 차 범위·화면 확정', '핵심 화면 상세 기획·목업', '교사 체험, 의견 수렴', '2028 개발 범위 확정'] },
-    { name: '콘텐츠 운영', q: ['신학기 자료·이벤트 운영', '자료 오류 대응 절차 수립', '2학기 자료·이벤트 운영', '차년도 이벤트 계획 수립'] },
+    { name: 'AI 작업공간(v3)', hi: true, q: ['사이트 안정 운영 우선\nv3 목업 정리', '기획(5월)\n프로토(6월)', 'MVP 개발(7~8월)\nMVP 오픈(9월)', '1차 검증(~10월)\n고도화·수정(11~12월)'] },
+    { name: '운영 점검·VOC', q: ['DB·GA 이용 지표 확인', '안 쓰는 에듀테크 정리\n데이터 분석 페이지 개발', '지표 고도화\nMVP 이용 교사 FGI', '지표 검증\nVOC 개선 과제 정리'] },
+    { name: '콘텐츠·업데이트', q: ['신학기 자료·이벤트\n통합 관리 페이지 운영', '자료 오류 대응 절차\n주간 목표·지연 관리', '2학기 자료·이벤트\n처리 알림 보완', '차년도 이벤트 계획\n연간 처리 현황 정리'] },
     { name: '파트 운영', q: ['파트 페이지 기록 정착', '업무 분담 점검', '상반기 기록 기반 분담 조정', '연간 업무 기록 점검'] },
-    { name: '업데이트 관리', q: ['통합 관리 페이지 정식 운영', '주간 목표·지연 관리', '처리 알림 보완', '연간 처리 현황 정리'] },
-    { name: '효율화 (AX)', q: ['페이지 목록·업데이트 로그\nAI 안내 문구 초안 적용', '업무 요청 페이지\n타 부서 공유 화면', '월간 운영 리뷰\nAI 기록 분석', '자동화 시범 1건'] },
+    { name: '효율화 (AX) 10-3', q: ['페이지 목록·업데이트 로그\nAI 안내 문구 초안 적용', '업무 요청 페이지\n타 부서 공유 화면', '월간 운영 리뷰\nAI 기록 분석', '자동화 시범 1건'] },
   ]);
 
   s = contentSlide(d, EB, '효율화 개선 ① 현황과 문제', '담당자 의존적인 운영으로 업데이트 안내가 누락되고, 자동화 대상을 판단할 근거도 축적되지 않는다.', 5, T);
@@ -623,23 +656,24 @@ async function deck3(out) {
     ['변경 감지 기록', '자동 감지된 변경과 확인 결과', '변경 등급 1차 판단'],
   ]);
 
-  s = contentSlide(d, EB, '추진 인력 · 성과 지표', '운영 업무를 기록과 자동화로 줄여 개편 상세 기획 시간을 확보한다.', 9, T);
+  s = contentSlide(d, EB, '추진 인력 · 성과 지표', '운영 업무를 기록과 자동화로 줄여 AI 작업공간 기획 시간을 확보한다.', 9, T);
   peopleSlide(d, s, [
-    ['파트장', '개편 상세 기획, 효율화 과제 설계, 업무 분담 결정'],
-    ['파트원 3명', '콘텐츠 운영, 업데이트 관리, 업무 기록'],
+    ['파트장', 'AI 작업공간 기획, 효율화 과제 설계, 업무 분담 결정'],
+    ['파트원 3명', '콘텐츠·업데이트 운영, 이용 지표 확인, 업무 기록'],
     ['예산', '별도 예산 없음(기존 도구·인력 활용)'],
   ], [
-    ['편집국', '개편 화면 검토, 업데이트 처리 협업'],
-    ['개발', '개편 화면 개발 협의, 변경 이력 전송(API) 검토'],
+    ['편집국', '작업공간 화면 검토, 만족도 조사·업데이트 협업'],
+    ['영업부', '찾아가는 Y클라우드, 현장 VOC 수집'],
+    ['개발', 'MVP·데이터 분석 페이지 개발, 변경 이력 API 검토'],
     ['타 부서', '업무 요청 페이지로 요청 창구 일원화'],
   ], [
-    { num: '8', unit: '개', label: '개편 핵심 화면 상세 기획 완료 수', hi: true },
+    { num: '9', unit: '월', label: 'AI 작업공간 MVP 오픈(마일스톤)', hi: true },
     { num: '50', unit: '% 감소', label: '안내 누락 건수(1분기 기준선 대비)' },
     { num: '50', unit: '% 감소', label: '자동화 업무 월 소요 시간' },
   ], '안내 누락: 업데이트 로그에 있으나 안내 기록이 없는 건 · 소요 시간: 자동화 전 대비', [
-    ['개편과 운영 업무 일정 중복', '상반기는 AI 안내 문구 초안·업무 요청 페이지로 절감, 겹치면 효율화 과제 순연'],
+    ['AI 작업공간과 운영 업무 일정 중복', '2~3월은 안정 운영, 4월부터 기획 집중. 겹치면 효율화 과제 순연'],
     ['로그인 영역 자동 감지 어려움', '공개 페이지로 시범 적용, 개발사 협의는 2분기'],
-  ], '개편 목업 교사 화면 8개 · 감소율은 4분기 월 평균 기준');
+  ], '감소율은 4분기 월 평균 기준');
 
   await d.pres.writeFile({ fileName: out });
   await applyTheme(out, THEME);
@@ -647,7 +681,7 @@ async function deck3(out) {
 
 (async () => {
   const outDir = REPO + '/docs';
-  await deck1(path.join(outDir, '2027_신규사업계획서_첫2주완성팩_261208.pptx'));
-  await deck3(path.join(outDir, '2027_개인업무계획_261208.pptx'));
+  await deck1(path.join(outDir, '2027_신규사업계획서_첫2주완성팩_261208_수정.pptx'));
+  await deck3(path.join(outDir, '2027_개인업무계획_261208_수정.pptx'));
   console.log('ok');
 })();
