@@ -552,24 +552,151 @@ function scheduleGrid(d, s, rows) {
   });
 }
 
-async function deck3(out) {
-  const d = makeDeck(); const { C } = d; const EB = '2027 개인 업무계획'; const T = 9;
-  cover(d, '2027 개인 업무계획', '로드맵 1년 차와 사이트 운영', '스쿨서비스 파트 · 업무 계획과 효율화 개선');
+function pillarSlide(d, s, ps, foot) {
+  const C = d.C, gap = 0.3, w = (CW - gap * 2) / 3, y = 2.1, h = 3.85;
+  ps.forEach((p, i) => {
+    const x = M + i * (w + gap);
+    s.addShape('roundRect', { x, y, w, h, rectRadius: 0.08, fill: { color: C.background2 }, line: { type: 'none' }, objectName: 'pillar' + (i + 1) });
+    numCircle(s, C, x + 0.3, y + 0.28, i + 1, false);
+    s.addText(p.title, { isTextBox: true, x: x + 0.85, y: y + 0.24, w: w - 1.05, h: 0.5, fontSize: 19, bold: true, color: C.accent1, valign: 'middle', margin: 0 });
+    s.addText(p.what, { isTextBox: true, x: x + 0.3, y: y + 0.85, w: w - 0.6, h: 0.6, fontSize: 14, bold: true, color: C.text2, valign: 'top', margin: 0 });
+    [['AI', p.ai], ['파트장', p.lead]].forEach(([k, v], j) => {
+      const yy = y + 1.6 + j * 1.1;
+      s.addShape('line', { x: x + 0.3, y: yy, w: w - 0.6, h: 0, line: { color: C.accent6, width: 1 } });
+      s.addText(k, { isTextBox: true, x: x + 0.3, y: yy + 0.1, w: w - 0.6, h: 0.3, fontSize: 12, bold: true, color: j ? C.text2 : C.accent2, margin: 0 });
+      s.addText(v, { isTextBox: true, x: x + 0.3, y: yy + 0.4, w: w - 0.6, h: 0.62, fontSize: 14, color: C.text1, valign: 'top', margin: 0 });
+    });
+  });
+  s.addShape('roundRect', { x: M, y: 6.12, w: CW, h: 0.55, rectRadius: 0.08, fill: { color: C.accent5 }, line: { color: C.accent1, width: 1 }, objectName: 'foot' });
+  s.addText(foot, { isTextBox: true, x: M + 0.25, y: 6.12, w: CW - 0.5, h: 0.55, fontSize: 15, bold: true, color: C.accent1, valign: 'middle', margin: 0 });
+}
+function groupedTasks(d, s, groups) {
+  const C = d.C, y0 = 2.7, rh = 0.44, gw = 2.0, nw = 3.0;
+  let r = 0;
+  groups.forEach((g, gi) => {
+    const gy = y0 + r * rh, gh = g.rows.length * rh;
+    s.addShape('rect', { x: M, y: gy + 0.03, w: gw - 0.1, h: gh - 0.06, fill: { color: gi === 0 ? C.accent5 : C.background2 }, line: { type: 'none' }, objectName: 'grp' + (gi + 1) });
+    s.addText(g.label, { isTextBox: true, x: M + 0.15, y: gy, w: gw - 0.3, h: gh, fontSize: 15, bold: true, color: gi === 0 ? C.accent1 : C.text2, valign: 'middle', margin: 0 });
+    g.rows.forEach((t, k) => {
+      const y = y0 + (r + k) * rh;
+      if (k > 0) s.addShape('line', { x: M + gw, y, w: CW - gw, h: 0, line: { color: C.accent6, width: 0.75 } });
+      s.addText(t[0], { isTextBox: true, x: M + gw + 0.1, y, w: nw, h: rh, fontSize: 14, bold: true, color: C.text2, valign: 'middle', margin: 0 });
+      s.addText(t[1], { isTextBox: true, x: M + gw + nw + 0.2, y, w: CW - gw - nw - 0.3, h: rh, fontSize: 13, color: C.text1, valign: 'middle', margin: 0 });
+    });
+    r += g.rows.length;
+  });
+}
 
-  let s = contentSlide(d, EB, '요약', '2027년은 3년 로드맵 1년 차로 AI 작업공간 MVP를 오픈하고, 반복 운영 업무는 기록과 AI로 줄인다.', 2, T);
+function conclusionSlide(d, s, rows, big) {
+  const C = d.C, lw = 7.95, cl = 1.75, cb = 2.45, ca = 0.45, y0 = 2.05, hh = 0.38, rh = 0.9;
+  [['현재', M + cl], ['2027년 말', M + cl + cb + ca]].forEach(([t, x], i) =>
+    s.addText(t, { isTextBox: true, x: x + 0.15, y: y0, w: 2.5, h: hh, fontSize: 14, bold: true, color: i ? C.accent1 : C.accent4, valign: 'middle', margin: 0 }));
+  rows.forEach((r, j) => {
+    const y = y0 + hh + 0.07 + j * rh;
+    s.addShape('roundRect', { x: M, y: y + 0.04, w: lw, h: rh - 0.12, rectRadius: 0.06, fill: { color: C.background2 }, line: { type: 'none' }, objectName: 'cmp' + (j + 1) });
+    s.addShape('rect', { x: M + cl + cb + ca, y: y + 0.04, w: lw - cl - cb - ca, h: rh - 0.12, fill: { color: C.accent5 }, line: { type: 'none' } });
+    s.addText(r[0], { isTextBox: true, x: M + 0.2, y: y + 0.04, w: cl - 0.25, h: rh - 0.12, fontSize: 15, bold: true, color: C.text2, valign: 'middle', margin: 0 });
+    s.addText(r[1], { isTextBox: true, x: M + cl + 0.15, y: y + 0.04, w: cb - 0.2, h: rh - 0.12, fontSize: 13, color: C.accent4, valign: 'middle', margin: 0 });
+    s.addText('›', { isTextBox: true, x: M + cl + cb, y: y + 0.04, w: ca, h: rh - 0.12, fontSize: 22, color: C.accent4, align: 'center', valign: 'middle', margin: 0 });
+    s.addText(r[2], { isTextBox: true, x: M + cl + cb + ca + 0.15, y: y + 0.04, w: lw - cl - cb - ca - 0.25, h: rh - 0.12, fontSize: 14, bold: true, color: C.accent1, valign: 'middle', margin: 0 });
+  });
+  const bx = M + lw + 0.3, bw = CW - lw - 0.3, by = y0, bh = hh + 0.07 + rows.length * rh - 0.08;
+  s.addShape('roundRect', { x: bx, y: by, w: bw, h: bh, rectRadius: 0.08, fill: { color: C.accent1 }, line: { type: 'none' }, objectName: 'bigResult' });
+  s.addText([{ text: big.num, options: { fontSize: 54, bold: true, color: C.background1 } }, { text: ' ' + big.unit, options: { fontSize: 20, bold: true, color: C.background1 } }],
+    { isTextBox: true, x: bx + 0.35, y: by + 0.35, w: bw - 0.7, h: 1.0, valign: 'middle', margin: 0 });
+  s.addText(big.label, { isTextBox: true, x: bx + 0.35, y: by + 1.35, w: bw - 0.7, h: 0.4, fontSize: 16, bold: true, color: C.background1, margin: 0 });
+  s.addShape('line', { x: bx + 0.35, y: by + 1.95, w: bw - 0.7, h: 0, line: { color: C.accent5, width: 1 } });
+  s.addText(big.use, { isTextBox: true, x: bx + 0.35, y: by + 2.1, w: bw - 0.7, h: 0.8, fontSize: 15, color: C.background1, valign: 'top', margin: 0 });
+  s.addText(big.assume, { isTextBox: true, x: M, y: by + bh + 0.15, w: CW, h: 0.28, fontSize: 12, color: C.accent4, margin: 0 });
+}
+
+async function deck3(out) {
+  const d = makeDeck(); const { C } = d; const EB = '2027 개인 업무계획'; const T = 11;
+  cover(d, '2027 개인 업무계획', 'AI로 일하는 스쿨서비스 파트', '파트장 업무 계획과 효율화 개선');
+  let s;
+
+  s = contentSlide(d, EB, '요약', '파트장으로서 AI로 일하는 파트를 만들어, 개편과 사이트 운영을 4명이 함께 감당하게 한다.', 2, T);
   summarySlide(d, s, [
-    ['담당 업무', '로드맵 과제(AI 작업공간, 운영 점검, VOC 반영), 운영 업무(콘텐츠, 이북 업데이트, 파트 운영)'],
-    ['우선순위', 'AI 작업공간 > 콘텐츠·업데이트 운영 > 효율화 과제. 2~3월은 안정 운영 우선, 겹치면 효율화 순연'],
-    ['진행 방법', '로드맵 과제는 로드맵 단계(기획 → 프로토 → MVP → 2회 검증)대로, 운영 업무는 파트 페이지 기록으로 관리'],
-    ['효율화', '업데이트 안내 누락부터 해결, 축적한 기록을 AI로 분석해 자동화 대상 선정(10대 과제 10-3)'],
-    ['성과', 'AI 작업공간 MVP 9월 오픈, 안내 누락 50% 감소, 자동화 업무 소요 시간 50% 감소', true],
+    ['파트장 역할', '파트가 개편과 사이트 운영을 함께 감당하도록, AI로 일하는 방식을 설계하고 이끈다'],
+    ['방향', '업무를 보이게(기록·AI 요약), 사람에게서 풀어내게(매뉴얼·AI 초안), 반복을 줄이게(파트원별 자동화)'],
+    ['실무', '로드맵 과제(AI 작업공간, 운영 점검, VOC)와 운영 업무. AI 작업공간은 파트장이 직접 기획'],
+    ['운영 원칙', 'AX 전용 시간 주 1회 2시간 고정. 기반 작업은 1월, 2~3월은 사이트 안정 운영 우선'],
+    ['성과', '반복 업무 시간 50% 감소(월 48시간 확보), 안내 누락 50% 감소, 파트원 자동화 과제 3건', true],
   ]);
 
-  s = contentSlide(d, EB, '2027 담당 업무', '로드맵 과제 3개와 운영 업무 3개를 맡으며, AI 작업공간 기획에 가장 많은 시간을 쓴다.', 3, T);
+  s = contentSlide(d, EB, '파트 현황과 문제', '업무가 담당자에게 묶여 있어 업무량과 누락이 보이지 않고, 반복 업무가 기획 시간을 잠식한다.', 3, T);
+  const cw = (CW - 0.3) / 2, ch = 2.0;
+  [
+    { title: '업무가 보이지 않음', hi: true, lines: ['업무별 소요 시간·반복 빈도 미기록', '분담 조정 근거가 담당자 보고에 의존'] },
+    { title: '담당자 의존', lines: ['처리 방법이 담당자에게만 있음', '부재·교체 시 공백, 업데이트 안내 누락'] },
+    { title: '반복 업무 과다', lines: ['업데이트 안내·요청 처리 등 반복 업무', '4명이 로드맵 과제와 운영 업무를 병행'] },
+    { title: '자동화 과제 후순위화', lines: ['AI로 줄일 수 있는 업무가 있으나 미착수', '기존 도구(엑셀·AI Assistant)는 방법만 제시'] },
+  ].forEach((it, i) => {
+    const x = M + (i % 2) * (cw + 0.3), y = 2.2 + Math.floor(i / 2) * (ch + 0.3);
+    s.addShape('roundRect', { x, y, w: cw, h: ch, rectRadius: 0.08, fill: { color: it.hi ? C.accent5 : C.background2 },
+      line: it.hi ? { color: C.accent1, width: 1.5 } : { type: 'none' }, objectName: 'issue' + (i + 1) });
+    numCircle(s, C, x + 0.3, y + 0.3, i + 1, !it.hi);
+    s.addText(it.title, { isTextBox: true, x: x + 0.9, y: y + 0.28, w: cw - 1.2, h: 0.46, fontSize: 19, bold: true, color: it.hi ? C.accent1 : C.text2, margin: 0, valign: 'middle' });
+    s.addText(bullets(it.lines, C), { isTextBox: true, x: x + 0.9, y: y + 0.9, w: cw - 1.2, h: ch - 1.05, valign: 'top', margin: 0 });
+  });
+
+  s = contentSlide(d, EB, 'AI로 이끄는 파트 ① 운영 방향', '파트장은 세 가지 방향으로 파트의 일하는 방식을 바꾸고, AI는 각 단계의 반복 작업을 맡는다.', 4, T);
+  pillarSlide(d, s, [
+    { title: '업무를 보이게', what: '업무·업데이트·요청을 모두 기록', ai: '주간 업무 요약, 지연·누락 건 표시', lead: '요약 기반 주간 점검, 업무 분담 조정' },
+    { title: '사람에게서 풀어내게', what: '업무별 처리 방법을 매뉴얼로 기록', ai: '매뉴얼 기반 안내 문구 초안 작성', lead: '교차 담당 지정, 부재 시 공백 방지' },
+    { title: '반복을 줄이게', what: '파트원이 자기 반복 업무 1건씩 자동화', ai: '반복 업무 탐색, 자동화 후보 제안', lead: '전용 시간 보장, 월간 리뷰로 성과 공유' },
+  ], '확보한 시간은 개편(AI 작업공간) 기획과 사이트 운영 품질에 투입');
+
+  s = contentSlide(d, EB, 'AI로 이끄는 파트 ② 추진 과제', '이미 배포한 파트 페이지를 기반으로, 방향별 과제를 1월부터 순서대로 적용한다.', 5, T);
+  s.addShape('roundRect', { x: M, y: 2.05, w: CW, h: 0.5, rectRadius: 0.08, fill: { color: C.background2 }, line: { type: 'none' } });
+  s.addText([
+    { text: '추진 현황 (2026.11)   ', options: { bold: true, color: C.text2 } },
+    { text: '파트 페이지 배포(11/10), 파트원 업무 기록 시트 축적 시작, 기록 누적 원칙 확정', options: { color: C.text1 } },
+  ], { isTextBox: true, x: M + 0.25, y: 2.05, w: CW - 0.5, h: 0.5, fontSize: 14, valign: 'middle', margin: 0 });
+  groupedTasks(d, s, [
+    { label: '① 보이게', rows: [
+      ['업무 기록 정착', '파트 페이지 기록 시트, 기록 항목 최소화'],
+      ['업무 요청 페이지', '타 부서 요청 창구 일원화, 기존 테스트 버전(Ops Desk) 고도화'],
+      ['AI 주간 요약 · 월간 리뷰', '기록을 AI로 요약해 주간 점검, 월간 지표 리뷰'],
+    ] },
+    { label: '② 풀어내게', rows: [
+      ['관리 페이지 목록 · 담당', '페이지 20~30개 담당자·URL, 등급별 안내 범위 지정'],
+      ['업데이트 로그 · 매뉴얼', '누락 자동 표시, 처리 방법 기록, AI 안내 문구 초안'],
+      ['타 부서 공유 화면', '로그 공개 항목만 보기 전용 파일로 자동 공개'],
+    ] },
+    { label: '③ 줄이게', rows: [
+      ['AX 전용 시간', '주 1회 2시간 고정, 모든 과제의 전제'],
+      ['파트원별 자동화 과제', '1인 1건, 업무 기록 분석으로 대상 선정'],
+      ['사이트 변경 자동 감지', '공개 페이지는 Apps Script로 시범 적용, 로그인 영역은 개발사 협의'],
+    ] },
+  ]);
+
+  s = contentSlide(d, EB, 'AI로 이끄는 파트 ③ 화면 예시', '파트원은 업데이트 로그에서 누락 건과 변경 사항을 확인하고, AI 초안으로 바로 처리한다.', 6, T);
+  screenSlide(d, s, 'screen_updatelog.png', 3200 / 1360, [
+    ['현황 요약', '안내 누락 건수와 미확인 변경 건수를 상단에 표시'],
+    ['누락 건 즉시 처리', '누락 행 색상 구분, AI 안내 문구 초안 작성과 연결'],
+    ['변경 자동 감지', "감지 건은 '확인 전'으로 등록, AI가 등급 1차 판단"],
+  ], '파트 페이지 예시 화면 · 데이터는 구글 시트에 축적 · 내용과 숫자는 예시');
+
+  s = contentSlide(d, EB, 'AI로 이끄는 파트 ④ DX · 데이터 활용', '담당자 기억에 의존하던 운영을 기록 기반으로 전환하고, 데이터로 분담과 자동화 대상을 정한다.', 7, T);
+  flowRow(d, s, 2.15, 1.6, [
+    { tag: '현재', title: '담당자 의존', body: '담당자 기억에 따라 처리, 누락 발생' },
+    { tag: '1~2분기', title: '기록', body: '업무·업데이트·요청 이력을 시트에 축적' },
+    { tag: '3분기', title: '데이터', body: '업무량과 누락 건수를 월간 리뷰로 분석', hi: true },
+    { tag: '4분기~', title: '자동화', body: '파트원별 반복 업무와 변경 감지 자동화' },
+  ]);
+  tileRow(d, s, 4.0, 1.95, '축적 데이터와 AI 활용', [
+    ['업무 기록', '업무별 소요 시간과 담당', '주간 요약, 분담 근거'],
+    ['업데이트 로그', '페이지별 변경 내용, 등급, 안내 여부', '안내 문구 초안 작성'],
+    ['업무 요청 기록', '부서별 요청 내용과 처리 현황', '요청 분류, 담당 배정'],
+    ['변경 감지 기록', '자동 감지된 변경과 확인 결과', '변경 등급 1차 판단'],
+  ]);
+
+  s = contentSlide(d, EB, '파트 실무와 분담', '파트는 로드맵 과제와 운영 업무를 함께 맡고, 파트장은 AI 작업공간 기획과 파트 운영을 직접 맡는다.', 8, T);
   workGroups(d, s, [
-    { label: '로드맵 과제 (3년 로드맵 1년 차 · 번호는 10대 과제)', items: [
-      { title: 'AI 작업공간(v3)', task: '7-1 · 8-3', hi: true, goal: '9월 MVP 오픈, 1차 검증',
-        how: ['공통 화면 기획(5월)·프로토(6월)', 'MVP 개발·오픈, 고도화·수정', '신규 사업 완성팩 화면 포함'] },
+    { label: '로드맵 과제 (개편 · 번호는 10대 과제)', items: [
+      { title: 'AI 작업공간(v3)', task: '7-1 · 8-3', goal: '9월 MVP 오픈, 1차 검증',
+        how: ['파트장 직접 기획(5월)·프로토(6월)', 'MVP 개발·오픈, 고도화·수정', '신규 사업 완성팩 화면 포함'] },
       { title: '운영 점검', task: '7-3', goal: '이용 지표 기준선 확보',
         how: ['DB·GA 이용 지표 확인', '안 쓰는 에듀테크 정리', '데이터 분석 페이지 개발'] },
       { title: 'VOC 반영', task: '8-1 · 8-2 · 9-1', goal: '교사 의견을 개선 과제로 연결',
@@ -580,86 +707,23 @@ async function deck3(out) {
         how: ['등급별 안내 기준, 발행 최종 확인', '시즌 콘텐츠·이벤트, 오류 대응'] },
       { title: '전자저작물·이북 업데이트', goal: '진행 현황 통합 관리',
         how: ['통합 관리 페이지 운영 총괄', '주간 목표와 지연 건 점검'] },
-      { title: '스쿨서비스 파트 운영', goal: '업무 기록화와 분담 관리',
-        how: ['파트 페이지 기반 주간 점검', '파트원 업무 분담 결정·조정'] },
+      { title: '파트 운영', task: '파트장', hi: true, goal: 'AI로 일하는 파트 체계',
+        how: ['AI 요약 기반 주간 점검·분담', '파트원 자동화 과제 관리'] },
     ] },
   ]);
 
-  s = contentSlide(d, EB, '분기별 일정 (2027)', '로드맵 단계에 맞춰 상반기에 AI 작업공간을 기획하고, 9월 MVP를 오픈해 검증한다.', 4, T);
+  s = contentSlide(d, EB, '분기별 일정 (2027)', '1월에 기록 체계를 갖추고, 상반기 AI 요약·매뉴얼, 하반기 파트원 자동화로 이어간다.', 9, T);
   scheduleGrid(d, s, [
-    { name: 'AI 작업공간(v3)', hi: true, q: ['v3 목업 정리(1월)\n2~3월 안정 운영 우선', '기획(5월)\n프로토(6월)', 'MVP 개발(7~8월)\nMVP 오픈(9월)', '1차 검증(~10월)\n고도화·수정(11~12월)'] },
+    { name: 'AI 파트 운영', hi: true, q: ['기록·요청 창구 정착(1월)\nAI 안내 문구 초안 적용', 'AI 주간 요약 시작\n업무 매뉴얼 기록', '월간 운영 리뷰\n파트원 자동화 과제 착수', '자동화 과제 3건 완료\n기록 기반 분담 재조정'] },
+    { name: 'AI 작업공간(v3)', q: ['v3 목업 정리(1월)\n2~3월 안정 운영 우선', '기획(5월)\n프로토(6월)', 'MVP 개발(7~8월)\nMVP 오픈(9월)', '1차 검증(~10월)\n고도화·수정(11~12월)'] },
     { name: '운영 점검·VOC', q: ['DB·GA 이용 지표 확인', '안 쓰는 에듀테크 정리\n데이터 분석 페이지 개발', '지표 고도화\nMVP 이용 교사 FGI', '지표 검증\nVOC 개선 과제 정리'] },
     { name: '콘텐츠·업데이트', q: ['신학기 자료·이벤트\n통합 관리 페이지 운영', '자료 오류 대응 절차\n주간 목표·지연 관리', '2학기 자료·이벤트\n처리 알림 보완', '차년도 이벤트 계획\n연간 처리 현황 정리'] },
-    { name: '파트 운영', q: ['파트 페이지 기록 정착', '업무 분담 점검', '상반기 기록 기반 분담 조정', '연간 업무 기록 점검'] },
-    { name: '효율화 (AX) 10-3', q: ['페이지 목록·로그(1월)\nAI 안내 문구 초안 적용', '업무 요청 페이지\n타 부서 공유 화면', '월간 운영 리뷰\nAI 기록 분석', '자동화 시범 1건'] },
   ]);
 
-  s = contentSlide(d, EB, '효율화 개선 ① 현황과 문제', '담당자 의존적인 운영으로 업데이트 안내가 누락되고, 자동화 대상을 판단할 근거도 축적되지 않는다.', 5, T);
-  const cw = (CW - 0.3) / 2, ch = 2.0;
-  [
-    { title: '자동화 과제 후순위화', lines: ['AI로 자동화할 수 있는 업무가 있으나 당면 업무에 밀려 미착수'] },
-    { title: '업데이트 안내 누락', hi: true, lines: ['페이지별 업데이트 안내 부족', '교사는 변경 사실을 모른 채 이용하거나 별도 문의', '타 부서도 업데이트 내역 파악 어려움'] },
-    { title: '기존 도구의 한계', lines: ['안내 자동추천 엑셀·AI Assistant는 안내 방법만 제시', '변경 감지와 안내 발행 확인 담당 부재'] },
-    { title: '자동화 판단 근거 부재', lines: ['업무별 반복 빈도와 담당 이력 미기록'] },
-  ].forEach((it, i) => {
-    const x = M + (i % 2) * (cw + 0.3), y = 2.2 + Math.floor(i / 2) * (ch + 0.3);
-    s.addShape('roundRect', { x, y, w: cw, h: ch, rectRadius: 0.08, fill: { color: it.hi ? C.accent5 : C.background2 },
-      line: it.hi ? { color: C.accent1, width: 1.5 } : { type: 'none' }, objectName: 'issue' + (i + 1) });
-    numCircle(s, C, x + 0.3, y + 0.3, i + 1, !it.hi);
-    s.addText(it.title, { isTextBox: true, x: x + 0.9, y: y + 0.28, w: cw - 1.2, h: 0.46, fontSize: 19, bold: true, color: it.hi ? C.accent1 : C.text2, margin: 0, valign: 'middle' });
-    s.addText(bullets(it.lines, C), { isTextBox: true, x: x + 0.9, y: y + 0.9, w: cw - 1.2, h: ch - 1.05, valign: 'top', margin: 0 });
-  });
-
-  s = contentSlide(d, EB, '효율화 개선 ② 사이트 운영 AX 전환', '업데이트 안내 누락을 우선 해결하고, 축적한 기록을 AI로 분석해 자동화 대상을 선정한다.', 6, T);
-  s.addShape('roundRect', { x: M, y: 2.05, w: CW, h: 0.5, rectRadius: 0.08, fill: { color: C.background2 }, line: { type: 'none' } });
-  s.addText([
-    { text: '추진 현황 (2026.11)   ', options: { bold: true, color: C.text2 } },
-    { text: '파트 페이지 배포(11/10), 파트원 업무 기록 시트 축적 시작, 기록 누적 원칙 확정', options: { color: C.text1 } },
-  ], { isTextBox: true, x: M + 0.25, y: 2.05, w: CW - 0.5, h: 0.5, fontSize: 14, valign: 'middle', margin: 0 });
-  const tasks = [
-    ['00', '자동화 전용 시간 확보', '주 1회 2시간 고정, 이후 과제의 전제'],
-    ['01', '관리 대상 페이지 목록화', '페이지 20~30개 담당자·URL, 등급별 안내 범위, 안내 확인 담당 지정'],
-    ['02', '업데이트 로그 · 누락 표시', "'페이지 대장'·'업데이트 로그' 탭 추가, 누락 자동 표시, 안내 문구 AI 초안"],
-    ['03', '타 부서 공유 화면', '로그 공개 항목만 보기 전용 파일로 자동 공개'],
-    ['04', '업무 요청 페이지', '타 부서 요청 창구 일원화, 기존 테스트 버전(Ops Desk) 고도화'],
-    ['05', '핵심 지표 · 월간 운영 리뷰', '축적 기록 AI 분석, 반복 업무와 자동화 후보 도출'],
-    ['06', '사이트 변경 자동 감지', '공개 페이지는 Apps Script로 시범 적용, 로그인 영역은 개발사 협의'],
-  ];
-  const ry = 2.75, rh = 0.5;
-  s.addShape('roundRect', { x: M, y: ry + rh - 0.02, w: CW, h: rh * 2 + 0.04, rectRadius: 0.06, fill: { color: C.accent5 }, line: { color: C.accent1, width: 1 }, objectName: 'firstTask' });
-  tasks.forEach((t, i) => {
-    const y = ry + i * rh, hi = i === 1 || i === 2;
-    if (!hi && i > 0 && i !== 3) s.addShape('line', { x: M, y, w: CW, h: 0, line: { color: C.accent6, width: 0.75 } });
-    s.addText(t[0], { isTextBox: true, x: M + 0.2, y, w: 0.6, h: rh, fontSize: 15, bold: true, color: hi ? C.accent1 : C.accent4, valign: 'middle', margin: 0 });
-    s.addText(t[1], { isTextBox: true, x: M + 0.85, y, w: 3.7, h: rh, fontSize: 15, bold: true, color: hi ? C.accent1 : C.text2, valign: 'middle', margin: 0 });
-    s.addText(t[2], { isTextBox: true, x: M + 4.6, y, w: CW - 4.8, h: rh, fontSize: 14, color: C.text1, valign: 'middle', margin: 0 });
-  });
-
-  s = contentSlide(d, EB, '효율화 개선 ③ 화면 예시', '업데이트 로그에서 안내 누락 건과 자동 감지된 변경 사항을 확인하고 바로 처리한다.', 7, T);
-  screenSlide(d, s, 'screen_updatelog.png', 3200 / 1360, [
-    ['현황 요약', '안내 누락 건수와 미확인 변경 건수를 상단에 표시'],
-    ['누락 건 즉시 처리', '누락 행 색상 구분, AI 안내 문구 초안 작성과 연결'],
-    ['변경 자동 감지', "감지 건은 '확인 전'으로 등록, AI가 등급 1차 판단"],
-  ], '파트 페이지 예시 화면 · 데이터는 구글 시트에 축적 · 내용과 숫자는 예시');
-
-  s = contentSlide(d, EB, '효율화 개선 ④ DX · 데이터 활용', '담당자 기억에 의존하던 운영을 기록 기반으로 전환하고, 데이터로 자동화 대상을 선정한다.', 8, T);
-  flowRow(d, s, 2.15, 1.6, [
-    { tag: '현재', title: '담당자 의존', body: '담당자 기억에 따라 안내, 누락 발생' },
-    { tag: '1~2분기', title: '기록', body: '업무·업데이트·요청 이력을 시트에 축적' },
-    { tag: '3분기', title: '데이터', body: '반복 빈도와 누락 건수를 월간 리뷰로 분석', hi: true },
-    { tag: '4분기~', title: '자동화', body: '반복 업무와 변경 감지 자동화' },
-  ]);
-  tileRow(d, s, 4.0, 1.95, '축적 데이터와 AI 활용', [
-    ['업무 기록', '업무별 반복 주기와 담당', '반복 업무 탐색, 자동화 후보 제안'],
-    ['업데이트 로그', '페이지별 변경 내용, 등급, 안내 여부', '안내 문구 초안 작성'],
-    ['업무 요청 기록', '부서별 요청 내용과 처리 현황', '요청 분류, 담당 배정'],
-    ['변경 감지 기록', '자동 감지된 변경과 확인 결과', '변경 등급 1차 판단'],
-  ]);
-
-  s = contentSlide(d, EB, '추진 인력 · 성과 지표', '운영 업무를 기록과 자동화로 줄여 AI 작업공간 기획 시간을 확보한다.', 9, T);
+  s = contentSlide(d, EB, '추진 인력 · 성과 지표', '파트장이 AI 업무 방식을 설계하고, 파트원은 각자 반복 업무를 줄여 같은 인력으로 개편과 운영을 수행한다.', 10, T);
   peopleSlide(d, s, [
-    ['파트장', 'AI 작업공간 기획, 효율화 과제 설계, 업무 분담 결정'],
-    ['파트원 3명', '콘텐츠·업데이트 운영, 이용 지표 확인, 업무 기록'],
+    ['파트장', 'AI 업무 방식 설계, 분담 결정, AI 작업공간 기획'],
+    ['파트원 3명', '업무 기록, 1인 1건 자동화, 콘텐츠 운영'],
     ['예산', '별도 예산 없음(기존 도구·인력 활용)'],
   ], [
     ['편집국', '작업공간 화면 검토, 만족도 조사·업데이트 협업'],
@@ -667,13 +731,22 @@ async function deck3(out) {
     ['개발', 'MVP·데이터 분석 페이지 개발, 변경 이력 API 검토'],
     ['타 부서', '업무 요청 페이지로 요청 창구 일원화'],
   ], [
-    { num: '9', unit: '월', label: 'AI 작업공간 MVP 오픈 · 10월 1차 검증', hi: true },
-    { num: '50', unit: '% 감소', label: '안내 누락 건수(1분기 기준선 대비)' },
-    { num: '50', unit: '% 감소', label: '자동화 업무 월 소요 시간' },
-  ], '안내 누락: 업데이트 로그에 있으나 안내 기록이 없는 건 · 소요 시간: 자동화 전 대비', [
-    ['AI 작업공간·신규 사업과 운영 일정 중복', '2~3월은 안정 운영, 4월부터 기획 집중. 겹치면 효율화 과제 순연'],
-    ['로그인 영역 자동 감지 어려움', '공개 페이지로 시범 적용, 개발사 협의는 2분기'],
-  ], '감소율은 4분기 월 평균 기준');
+    { num: '3', unit: '건', label: '파트원 AI 자동화 과제', hi: true },
+    { num: '50', unit: '% 감소', label: '안내 누락 건수' },
+    { num: '50', unit: '% 감소', label: '반복 업무 월 소요 시간' },
+    { num: '9', unit: '월', label: 'AI 작업공간 MVP 오픈' },
+  ], '', [
+    ['실무 일정에 밀려 AX 후순위화', 'AX 전용 시간 주 1회 2시간 고정, 기반 작업은 1월에 완료'],
+    ['기록이 추가 업무로 느껴짐', '기록 항목 최소화, AI 요약으로 주간 보고 대체'],
+  ], '파트원 3명 × 1건 · 감소율은 4분기 월 평균, 1분기 기준선 대비');
+
+  s = contentSlide(d, EB, '결론 · 효율화 효과', '파트를 AI로 이끌면, 같은 4명으로 개편과 사이트 운영을 함께 감당할 시간이 생긴다.', 11, T);
+  conclusionSlide(d, s, [
+    ['업무 파악', '담당자 보고에 의존', 'AI 주간 요약으로 한눈에 파악'],
+    ['업무 공백', '담당자 부재 시 처리 중단', '매뉴얼·교차 담당으로 누구나 처리'],
+    ['업데이트 안내', '누락 후 교사 문의로 확인', '누락 50% 감소, AI 초안 안내'],
+    ['반복 업무', '담당자가 수작업으로 처리', '1인 1건 자동화, 50% 절감'],
+  ], { num: '48', unit: '시간 / 월', label: '파트 반복 업무 절감 시간', use: '개편(AI 작업공간) 기획과\n사이트 운영 품질에 투입', assume: '가정: 파트원 3명 × 반복 업무 주 8시간 × 50% × 4주' });
 
   await d.pres.writeFile({ fileName: out });
   await applyTheme(out, THEME);
@@ -681,7 +754,7 @@ async function deck3(out) {
 
 (async () => {
   const outDir = REPO + '/docs';
-  await deck1(path.join(outDir, '2027_신규사업계획서_첫2주완성팩_261208_수정2.pptx'));
-  await deck3(path.join(outDir, '2027_개인업무계획_261208_수정2.pptx'));
+  await deck1(path.join(__dirname, 'deck1_latest.pptx'));
+  await deck3(path.join(outDir, '2027_개인업무계획_261208_파트장.pptx'));
   console.log('ok');
 })();
