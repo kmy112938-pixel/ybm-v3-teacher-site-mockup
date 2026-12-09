@@ -709,9 +709,9 @@ async function deck3(out) {
       ['AI 주간 요약 · 월간 리뷰', '기록을 AI로 요약해 주간 점검, 월간 지표 리뷰'],
     ] },
     { label: '② 풀어내게', rows: [
-      ['관리 페이지 대장', '관리할 페이지 20~30개의 담당자·주소 정리, 안내 등급 기준 마련'],
+      ['운영 페이지 대장', '파트가 운영하는 Y클라우드 페이지 20~30개와 담당자 정리, 업데이트 안내 기준 마련'],
       ['업데이트 로그 · 매뉴얼', '누락 자동 표시, 처리 방법 기록, AI 안내 문구 초안'],
-      ['타 부서 공유 화면', '로그 공개 항목만 보기 전용 파일로 자동 공개'],
+      ['업데이트 현황 공유', '업데이트 기록 중 공개할 내용만 타 부서가 볼 수 있게 자동 공유(보기 전용)'],
     ] },
     { label: '③ 줄이게', rows: [
       ['AX 전용 시간', '주 1회 2시간 고정, 모든 과제의 전제'],
@@ -804,6 +804,6 @@ async function deck3(out) {
 (async () => {
   const outDir = REPO + '/docs';
   await deck1(path.join(__dirname, 'deck1_latest.pptx'));
-  await deck3(path.join(outDir, '2027_개인업무계획_261209.pptx'));
+  await deck3(path.join(outDir, '2027_개인업무계획_261209_수정.pptx'));
   console.log('ok');
 })();
